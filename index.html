@@ -156,7 +156,7 @@ const STEPS=[
   {k:'address',l:'ที่อยู่ / สถานที่ติดตั้ง',type:'textarea'},
   {type:'mapsearch'}]},
  {t:'3 · แผนที่ วาดหลังคา และวางแผง',f:[
-  {k:'map',type:'map',hint:'ซูมเข้าไปที่หลังคา → กด 🏠 วาดหลังคา แตะมุมหลังคาทีละจุดแล้วกด ✔ ปิดหลังคา ระบบคำนวณพื้นที่ให้ · กด ▦ วางแผง แล้วแตะบนหลังคาเพื่อวางแผงทีละแผง'}]},
+  {k:'map',type:'map',hint:'ซูมเข้าไปที่หลังคา แล้วแตะกลางหลังคา 1 ครั้ง ระบบหาขอบอาคารและบอกขนาดให้ทันที · ถ้าหาไม่เจอ กด 🏠 วาดเอง แล้วแตะมุมหลังคาทีละจุด + ✔ ปิดหลังคา · กด ▦ วางแผง แล้วแตะบนหลังคาเพื่อวางแผง'}]},
 ]},
 {id:'e',title:'หลังคา/อุปกรณ์',icon:'🔋',sections:[
  {t:'ประเภทหลังคาและข้อมูลอาคาร',f:[
@@ -559,6 +559,7 @@ loadLeaflet().catch(()=>{});
 const M=()=>cur.d.map||(cur.d.map={roofs:[],panels:[],pw:1.134,pl:2.278,rot:0,slope:0,pin:null,c:null,z:null});
 function proj(lat0){const kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;return{f:(p,o)=>[(p[1]-o[1])*kx,(p[0]-o[0])*ky],b:(xy,o)=>[o[0]+xy[1]/ky,o[1]+xy[0]/kx]}}
 function areaPlan(pts){const o=pts[0],P=proj(o[0]),q=pts.map(p=>P.f(p,o));let a=0;for(let i=0;i<q.length;i++){const j=q[i],k=q[(i+1)%q.length];a+=j[0]*k[1]-k[0]*j[1]}return Math.abs(a)/2}
+function inPoly(p,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const xi=ring[i][1],yi=ring[i][0],xj=ring[j][1],yj=ring[j][0];if((yi>p[0])!==(yj>p[0])&&p[1]<(xj-xi)*(p[0]-yi)/(yj-yi)+xi)c=!c}return c}
 function dist(a,b){const P=proj(a[0]),d=P.f(b,a);return Math.hypot(d[0],d[1])}
 function obb(pts){ /* กล่องล้อมรอบที่เล็กที่สุด → [ด้านสั้น, ด้านยาว] */
   const o=pts[0],P=proj(o[0]),q=pts.map(p=>P.f(p,o));let best=null;
@@ -633,7 +634,7 @@ async function initMap(){
   const mk=u=>L.tileLayer(u,{maxZoom:21,maxNativeZoom:19,attribution:u.includes('arcgis')?'Imagery © Esri':'© OpenStreetMap'});
   const layers=[mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),mk('https://tile.openstreetmap.org/{z}/{x}/{y}.png')];let li=0;layers[0].addTo(map);
   const grp=L.layerGroup().addTo(map);
-  function TB(m){return `<div class="maptb" id="mt-mode"><button type="button" data-m="pan" class="on">✋ เลื่อน</button><button type="button" data-m="roof">🏠 วาดหลังคา</button><button type="button" data-m="panel">▦ วางแผง</button><button type="button" data-m="del">🗑 ลบ</button></div>
+  function TB(m){return `<div class="maptb" id="mt-mode"><button type="button" data-m="pan" class="on">👆 แตะหลังคา (อัตโนมัติ)</button><button type="button" data-m="roof">🏠 วาดเอง</button><button type="button" data-m="panel">▦ วางแผง</button><button type="button" data-m="del">🗑 ลบ</button></div>
   <div class="maptb" id="mt-roof" hidden><b style="font-size:13px;color:var(--gd)">🏠 วาดหลังคา: แตะมุมหลังคาทีละจุด</b><button type="button" data-x="done">✔ ปิดหลังคา</button><button type="button" data-x="undo">↩ ลบจุดล่าสุด</button><button type="button" data-x="cancel">✕ ยกเลิก</button><span id="rinfo" style="font-size:13px;color:var(--mu);width:100%"></span></div>
   <div class="maptb"><button type="button" data-x="undo">↩ ย้อน</button><button type="button" data-x="layer">🛰/🗺 สลับแผนที่</button><button type="button" data-x="clear">ล้างทั้งหมด</button></div>
   <div class="maptb mset"><label>แผงกว้าง<input id="mpw" type="number" step="0.001" value="${m.pw}"> ม.</label><label>ยาว<input id="mpl" type="number" step="0.001" value="${m.pl}"> ม.</label><label>หมุน<input id="mrot" type="number" step="1" value="${m.rot}">°</label><label>ลาดหลังคา<input id="mslope" type="number" step="1" min="0" max="60" value="${m.slope}">°</label><button type="button" data-x="r90">↻ 90°</button><button type="button" data-x="edge">📐 ตามขอบหลังคา</button></div>`}
@@ -641,6 +642,22 @@ async function initMap(){
   function stats(){
     const st=mapStats(m),n=m.panels.length,kw='';
     $('#mapst').textContent=`หลังคา ${m.roofs.length} ผืน รวม ${fmt(st.area)} ตร.ม. · แผง ${n} แผง${kw}${mode==='roof'?` · กำลังวาด ${tmp.length} จุด`:''}`;
+  }
+  /* แตะกลางหลังคา → หาขอบอาคารจาก OpenStreetMap (Overpass) แล้วบอกขนาดทันที */
+  let busy=false;
+  async function autoRoof(ll){
+    if(busy)return;busy=true;toast('กำลังหาขอบหลังคา…');
+    try{
+      const q=`[out:json][timeout:20];way(around:40,${ll[0]},${ll[1]})["building"];out geom;`;
+      let data=null;
+      for(const u of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+        try{const r=await fetch(u+'?data='+encodeURIComponent(q));if(r.ok){data=await r.json();break}}catch{}}
+      if(!data)return toast('หาหลังคาอัตโนมัติไม่ได้ (ต้องมีอินเทอร์เน็ต) – กด 🏠 วาดเอง');
+      const ring=data.elements.filter(e=>e.geometry&&e.geometry.length>=4).map(e=>e.geometry.map(g=>[g.lat,g.lon])).find(rg=>inPoly(ll,rg));
+      if(!ring)return toast('ไม่พบอาคารตรงจุดนี้ในฐานข้อมูลแผนที่ – กด 🏠 วาดเอง แล้วแตะมุมหลังคา');
+      const f=ring[0],l=ring[ring.length-1],pts=(f[0]===l[0]&&f[1]===l[1])?ring.slice(0,-1):ring;
+      m.roofs.push({pts,dim:true,auto:true});changed();showInfo(m.roofs.length-1);
+    }finally{busy=false}
   }
   function showInfo(i){
     const r=m.roofs[i];if(!r)return;
@@ -666,7 +683,7 @@ async function initMap(){
       const ar=fmt(areaPlan(r.pts)/slopeF(m));
       pg.bindTooltip(r.dim?`${ar} ตร.ม.<br>รอบรูป ${fmt(perim(r.pts))} ม.`:`${ar} ตร.ม.`,{permanent:true,direction:'center',className:'mtip'});
       if(del)pg.on('click',()=>{m.roofs.splice(i,1);changed()});
-      else if(mode==='pan')pg.on('click',()=>{r.dim=true;draw();touch();showInfo(i)}); /* แตะหลังคา = บอกขนาดทันที */
+      else if(mode==='pan')pg.on('click',ev=>{L.DomEvent.stopPropagation(ev);r.dim=true;draw();touch();showInfo(i)}); /* แตะหลังคา = บอกขนาดทันที */
       if(r.dim)edgeLabels(r.pts,true,'dl');});
     m.panels.forEach((p,i)=>{const pg=L.polygon(panelPts(p.c,p.w,p.l,p.r),{color:'#fff',weight:1,fillColor:'#2563eb',fillOpacity:.7,interactive:del}).addTo(grp);
       if(del)pg.on('click',()=>{m.panels.splice(i,1);changed()})});
@@ -686,6 +703,7 @@ async function initMap(){
   function setMode(x){mode=x;if(x!=='roof')tmp=[];const rr=$('#mt-roof');if(rr)rr.hidden=x!=='roof';document.querySelectorAll('#mt-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===x));box.style.cursor=x==='pan'?'':'crosshair';draw()}
   map.on('click',e=>{const ll=[e.latlng.lat,e.latlng.lng];
     if(mode==='roof'){tmp.push(ll);draw()}
+    else if(mode==='pan')autoRoof(ll);
     else if(mode==='panel'){m.panels.push({c:ll,w:m.pw,l:m.pl,r:m.rot});changed()}});
   map.on('moveend',()=>{const c=map.getCenter();m.c=[c.lat,c.lng];m.z=map.getZoom()});
   const num=(id,key)=>{$(id).onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){m[key]=v;if(key==='slope'){changed()}else touch()}}};
