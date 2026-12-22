@@ -637,7 +637,23 @@ function goCoord(){
   if(Math.abs(la)>90||Math.abs(lo)>180)return toast('ค่าพิกัดไม่ถูกต้อง');
   setPin([la,lo]);
 }
-function setPin(ll){const m=M();m.pin=ll;m.c=ll;m.z=19;cur.d.coord=ll[0].toFixed(6)+', '+ll[1].toFixed(6);const ci=$('#coordIn');if(ci)ci.value=cur.d.coord;if(MAPCTL)MAPCTL.goto(ll);touch();toast('ปักหมุดแล้ว ✓')}
+/* ค้นที่อยู่จากพิกัด (Nominatim) แล้วใส่ช่องที่อยู่ในหัวข้อ 2 · ไม่ทับที่อยู่ที่ผู้ใช้พิมพ์เอง */
+async function fillAddress(ll,force){
+  const c0=cur;if(!c0)return;
+  if(!force&&c0.d.address&&c0.d.address!==c0.d._addrAuto)return;
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=th&lat=${ll[0]}&lon=${ll[1]}`);
+    if(!r.ok)return;
+    const j=await r.json(),a=j.address||{};
+    const parts=[a.house_number,a.road,a.neighbourhood||a.quarter,a.suburb,a.city_district||a.county||a.district,a.city||a.town||a.village,a.state,a.postcode].filter(Boolean);
+    const t=[...new Set(parts)].join(' ')||(j.display_name||'').replace(/,?\s*(ประเทศไทย|Thailand)\s*$/,'');
+    if(!t||cur!==c0)return;
+    c0.d.address=t;c0.d._addrAuto=t;touch();
+    const el=document.querySelector('[data-k=address]');if(el)el.value=t;
+    toast('ใส่ที่อยู่ให้แล้ว ✓');
+  }catch{}
+}
+function setPin(ll){const m=M();m.pin=ll;m.c=ll;m.z=19;cur.d.coord=ll[0].toFixed(6)+', '+ll[1].toFixed(6);const ci=$('#coordIn');if(ci)ci.value=cur.d.coord;if(MAPCTL)MAPCTL.goto(ll);touch();toast('ปักหมุดแล้ว ✓');fillAddress(ll)}
 
 async function initMap(){
   if(MAP){try{MAP.remove()}catch{}MAP=null;MAPCTL=null}
@@ -694,7 +710,7 @@ async function initMap(){
     if(busy)return;busy=true;toast('กำลังหาขอบหลังคา…');
     try{
       const gk=LS.get('gkey');
-      if(gk){const pts=await googleRoof(gk,ll);if(pts){m.roofs.push({pts,dim:true,auto:true});changed();doneRoof(fill);return}}
+      if(gk){const pts=await googleRoof(gk,ll);if(pts){m.roofs.push({pts,dim:true,auto:true});changed();doneRoof(fill);fillAddress(ll);return}}
       const px=WX(ll[1]),py=WY(ll[0]),tx=Math.floor(px/256),ty=Math.floor(py/256);
       const cv=document.createElement('canvas');cv.width=cv.height=768;const cx=cv.getContext('2d',{willReadFrequently:true});
       const ims=await Promise.all([-1,0,1].flatMap(dy=>[-1,0,1].map(async dx=>[dx,dy,await loadTile(tx+dx,ty+dy)])));
@@ -739,7 +755,7 @@ async function initMap(){
       let pa=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];pa+=p[0]*q[1]-q[0]*p[1]}pa=Math.abs(pa)/2;
       if(pa/best.a>0.8||poly.length>10){const c=Math.cos(best.th),s=Math.sin(best.th);poly=[[best.x0,best.y0],[best.x1,best.y0],[best.x1,best.y1],[best.x0,best.y1]].map(([x,y])=>[x*c-y*s,x*s+y*c])}
       const pts=poly.map(([x,y])=>[LAT(y+(ty-1)*256),LNG(x+(tx-1)*256)]);
-      m.roofs.push({pts,dim:true,auto:true});changed();doneRoof(fill);
+      m.roofs.push({pts,dim:true,auto:true});changed();doneRoof(fill);fillAddress(ll);
     }catch(e){toast('แยกหลังคาไม่สำเร็จ – กด 🏠 วาดเอง')}finally{busy=false}
   }
   const doneRoof=fill=>{const i=m.roofs.length-1;fill?fillPanels(i):showInfo(i)};
