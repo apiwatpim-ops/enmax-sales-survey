@@ -660,12 +660,12 @@ async function initMap(){
       const W=768,D=img.data,sx=Math.round(px-(tx-1)*256),sy=Math.round(py-(ty-1)*256),R=250;
       let seed=[0,0,0],n0=0;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const k=((sy+j)*W+sx+i)*4;seed[0]+=D[k];seed[1]+=D[k+1];seed[2]+=D[k+2];n0++}seed=seed.map(v=>v/n0);
       let mask=null;
-      for(const tol of [32,24,17]){
+      for(const tol of [26,19,13,9]){
         const mk=new Uint8Array(W*W),st=[sy*W+sx];mk[sy*W+sx]=1;let cnt=0,hit=false;
         while(st.length){const p=st.pop(),x=p%W,y=(p-x)/W;cnt++;
           for(const q of [p-1,p+1,p-W,p+W]){const qx=q%W,qy=(q-qx)/W;if(qx<sx-R||qx>sx+R||qy<sy-R||qy>sy+R){hit=true;continue}if(mk[q])continue;
             const k=q*4,d=Math.hypot(D[k]-seed[0],D[k+1]-seed[1],D[k+2]-seed[2]);if(d<=tol){mk[q]=1;st.push(q)}}}
-        if(!hit&&cnt>40){mask=mk;break}}
+        if(!hit&&cnt>40&&cnt<45000){mask=mk;break}}
       if(!mask)return toast('แยกหลังคาจากภาพไม่ได้ (สีหลังคากลืนกับพื้นข้างเคียง) – กด 🏠 วาดเอง');
       /* ตัดเส้นบางๆ ที่รั่ว: erode แล้ว dilate (5x5) แล้วเก็บเฉพาะก้อนที่มีจุดแตะ */
       const box=(src,v)=>{const o=new Uint8Array(W*W);for(let y=2;y<W-2;y++)for(let x=2;x<W-2;x++){let a=v?0:1;
@@ -686,14 +686,14 @@ async function initMap(){
         for(let i=1;i<a.length-1;i++){const d=Math.abs(dy*(a[i][0]-p[0])-dx*(a[i][1]-p[1]))/L;if(d>md){md=d;mi=i}}
         return md>e?dp(a.slice(0,mi+1),e).slice(0,-1).concat(dp(a.slice(mi),e)):[p,q]};
       let far=0,fd=0;path.forEach((p,i)=>{const d=Math.hypot(p[0]-path[0][0],p[1]-path[0][1]);if(d>fd){fd=d;far=i}});
-      let poly=dp(path.slice(0,far+1),3).slice(0,-1).concat(dp(path.slice(far).concat([path[0]]),3).slice(0,-1));
+      let poly=dp(path.slice(0,far+1),6).slice(0,-1).concat(dp(path.slice(far).concat([path[0]]),6).slice(0,-1));
       if(poly.length<3)return toast('แยกหลังคาจากภาพไม่ได้ – กด 🏠 วาดเอง');
       /* ถ้าเกือบเป็นสี่เหลี่ยม ให้ปรับเป็นสี่เหลี่ยมหมุนที่พอดีที่สุด */
       let best=null;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],th=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(-th),s=Math.sin(-th);
         const xs=poly.map(p=>p[0]*c-p[1]*s),ys=poly.map(p=>p[0]*s+p[1]*c),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
         if(!best||(x1-x0)*(y1-y0)<best.a)best={a:(x1-x0)*(y1-y0),th,x0,x1,y0,y1}}
       let pa=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];pa+=p[0]*q[1]-q[0]*p[1]}pa=Math.abs(pa)/2;
-      if(pa/best.a>0.85){const c=Math.cos(best.th),s=Math.sin(best.th);poly=[[best.x0,best.y0],[best.x1,best.y0],[best.x1,best.y1],[best.x0,best.y1]].map(([x,y])=>[x*c-y*s,x*s+y*c])}
+      if(pa/best.a>0.8||poly.length>10){const c=Math.cos(best.th),s=Math.sin(best.th);poly=[[best.x0,best.y0],[best.x1,best.y0],[best.x1,best.y1],[best.x0,best.y1]].map(([x,y])=>[x*c-y*s,x*s+y*c])}
       const pts=poly.map(([x,y])=>[LAT(y+(ty-1)*256),LNG(x+(tx-1)*256)]);
       m.roofs.push({pts,dim:true,auto:true});changed();showInfo(m.roofs.length-1);
     }catch(e){toast('แยกหลังคาไม่สำเร็จ – กด 🏠 วาดเอง')}finally{busy=false}
@@ -701,9 +701,9 @@ async function initMap(){
   function showInfo(i){
     const r=m.roofs[i];if(!r)return;
     const plan=areaPlan(r.pts),act=plan/slopeF(m),[a,b]=obb(r.pts),n=r.pts.length;
-    const edges=r.pts.map((p,j)=>fmt(dist(p,r.pts[(j+1)%n]))).join(' · ');
+    const edges=n>10?'':r.pts.map((p,j)=>fmt(dist(p,r.pts[(j+1)%n]))).join(' · ');
     const el=document.createElement('div');el.style.cssText='font-size:13px;line-height:1.55;min-width:200px';
-    el.innerHTML=`<b>🏠 หลังคาผืนที่ ${i+1}</b><br>พื้นที่ <b>${fmt(act)} ตร.ม.</b>${m.slope?` (แนวราบ ${fmt(plan)})`:''}<br>รอบรูป <b>${fmt(perim(r.pts))} ม.</b><br>ขนาดโดยประมาณ <b>${fmt(a)} × ${fmt(b)} ม.</b><br>แต่ละด้าน: ${edges} ม.<br>`;
+    el.innerHTML=`<b>🏠 หลังคาผืนที่ ${i+1}</b><br>พื้นที่ <b>${fmt(act)} ตร.ม.</b>${m.slope?` (แนวราบ ${fmt(plan)})`:''}<br>รอบรูป <b>${fmt(perim(r.pts))} ม.</b><br>ขนาดโดยประมาณ <b>${fmt(a)} × ${fmt(b)} ม.</b><br>${edges?`แต่ละด้าน: ${edges} ม.<br>`:''}`;
     const bt=document.createElement('button');bt.type='button';bt.textContent='ซ่อนป้ายระยะ';
     bt.style.cssText='margin-top:6px;padding:5px 10px;border:1px solid #bbb;border-radius:8px;background:#fff';
     bt.onclick=()=>{r.dim=false;map.closePopup();draw();touch()};
