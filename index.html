@@ -71,6 +71,8 @@ nav.tabs button.done .i::after{content:"✓";font-size:10px;color:#fff;backgroun
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#222;color:#fff;padding:7px 14px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;z-index:50;pointer-events:none}
 .toast.on{opacity:.92}
 #map{height:min(62vh,440px);border-radius:10px;border:1px solid var(--bd);position:relative;z-index:0;background:#dfe5ea}
+#mapui{position:sticky;top:62px;z-index:15;background:#fff;padding:4px 0 2px;border-bottom:1px solid var(--bd);margin-bottom:6px}
+#mapui .maptb:last-child{margin-bottom:0}
 .maptb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}
 .maptb button{border:1px solid var(--bd);background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:14px}
 .maptb button.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
@@ -610,6 +612,7 @@ function setPin(ll){const m=M();m.pin=ll;m.c=ll;m.z=19;cur.d.coord=ll[0].toFixed
 async function initMap(){
   if(MAP){try{MAP.remove()}catch{}MAP=null;MAPCTL=null}
   const box=$('#map');if(!box)return;
+  $('#mapui').innerHTML=TB(M());$('#mapui').onclick=()=>toast('แผนที่ยังโหลดไม่เสร็จ – ต้องเชื่อมต่ออินเทอร์เน็ต');
   try{await loadLeaflet()}catch{box.innerHTML='<div class="note" style="margin:10px">โหลดแผนที่ไม่ได้ – ต้องเชื่อมต่ออินเทอร์เน็ต (ข้อมูลอื่นของฟอร์มยังกรอกได้ปกติ)</div>';return}
   if(!document.body.contains(box))return;
   const m=M();let mode='pan',tmp=[];
@@ -617,9 +620,9 @@ async function initMap(){
   const mk=u=>L.tileLayer(u,{maxZoom:21,maxNativeZoom:19,attribution:u.includes('arcgis')?'Imagery © Esri':'© OpenStreetMap'});
   const layers=[mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),mk('https://tile.openstreetmap.org/{z}/{x}/{y}.png')];let li=0;layers[0].addTo(map);
   const grp=L.layerGroup().addTo(map);
-  $('#mapui').innerHTML=`<div class="maptb" id="mt-mode"><button type="button" data-m="pan" class="on">✋ เลื่อน</button><button type="button" data-m="roof">🏠 วาดหลังคา</button><button type="button" data-m="panel">▦ วางแผง</button><button type="button" data-m="del">🗑 ลบ</button></div>
+  function TB(m){return `<div class="maptb" id="mt-mode"><button type="button" data-m="pan" class="on">✋ เลื่อน</button><button type="button" data-m="roof">🏠 วาดหลังคา</button><button type="button" data-m="panel">▦ วางแผง</button><button type="button" data-m="del">🗑 ลบ</button></div>
   <div class="maptb"><button type="button" data-x="done">✔ ปิดหลังคา</button><button type="button" data-x="undo">↩ ย้อน</button><button type="button" data-x="layer">🛰/🗺 สลับแผนที่</button><button type="button" data-x="clear">ล้างทั้งหมด</button></div>
-  <div class="maptb mset"><label>แผงกว้าง<input id="mpw" type="number" step="0.001" value="${m.pw}"> ม.</label><label>ยาว<input id="mpl" type="number" step="0.001" value="${m.pl}"> ม.</label><label>หมุน<input id="mrot" type="number" step="1" value="${m.rot}">°</label><label>ลาดหลังคา<input id="mslope" type="number" step="1" min="0" max="60" value="${m.slope}">°</label><button type="button" data-x="r90">↻ 90°</button><button type="button" data-x="edge">📐 ตามขอบหลังคา</button></div>`;
+  <div class="maptb mset"><label>แผงกว้าง<input id="mpw" type="number" step="0.001" value="${m.pw}"> ม.</label><label>ยาว<input id="mpl" type="number" step="0.001" value="${m.pl}"> ม.</label><label>หมุน<input id="mrot" type="number" step="1" value="${m.rot}">°</label><label>ลาดหลังคา<input id="mslope" type="number" step="1" min="0" max="60" value="${m.slope}">°</label><button type="button" data-x="r90">↻ 90°</button><button type="button" data-x="edge">📐 ตามขอบหลังคา</button></div>`}
   const fmt=n=>n.toFixed(1);
   function stats(){
     const st=mapStats(m),n=m.panels.length,kw='';
