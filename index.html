@@ -314,7 +314,8 @@ function fieldHTML(f,d){
   switch(f.type){
     case 'diagram':return diagram();
     case 'map':return `<div class="fld"><div class="hint">${esc(f.hint||'')}</div><div id="mapui"></div><div id="map"></div><div id="mapst" class="note" style="margin-top:6px;background:var(--gl);border-color:#b9e3c9;color:var(--gd)"></div></div>`;
-    case 'mapsearch':return `<div class="fld"><div class="btns"><button type="button" class="btn alt" data-act="geo">🔍 ค้นหาที่อยู่บนแผนที่</button><button type="button" class="btn alt" data-act="locate">📍 ใช้ตำแหน่งปัจจุบัน</button></div><div class="hint" style="margin-top:6px">หรือวางพิกัด (เช่น 13.7563, 100.5018) / ลิงก์ Google Maps ลงในช่องที่อยู่ แล้วกดค้นหา · ที่อยู่จะถูกส่งไปค้นหาเมื่อกดปุ่มเท่านั้น</div></div>`;
+    case 'mapsearch':return `<div class="fld"><div class="btns"><button type="button" class="btn alt" data-act="geo">🔍 ค้นหาที่อยู่บนแผนที่</button><button type="button" class="btn alt" data-act="locate">📍 ใช้ตำแหน่งปัจจุบัน</button></div>
+    <div style="margin-top:10px"><label class="lb">เลขพิกัด (ละติจูด, ลองจิจูด)</label><div class="btns" style="flex-wrap:nowrap"><input type="text" inputmode="text" id="coordIn" data-k="coord" placeholder="เช่น 13.756300, 100.501800" value="${esc(d.coord)}" style="flex:1;min-width:0"><button type="button" class="btn alt" data-act="gocoord" style="white-space:nowrap">📌 ไปที่พิกัด</button></div></div><div class="hint" style="margin-top:6px">หรือวางพิกัด (เช่น 13.7563, 100.5018) / ลิงก์ Google Maps ลงในช่องที่อยู่ แล้วกดค้นหา · ที่อยู่จะถูกส่งไปค้นหาเมื่อกดปุ่มเท่านั้น</div></div>`;
     case 'note':return `<div class="fld note">${esc(f.text)}</div>`;
     case 'radio':return `<div class="${cls}">${L}<div class="chips">${(typeof f.opts==='function'?f.opts(d):f.opts).map(o=>`<button type="button" class="chip${v===o?' on':''}" data-act="radio" data-k="${f.k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
     case 'checks':{const a=v||[];return `<div class="${cls}">${L}<div class="chips">${f.opts.map(o=>`<button type="button" class="chip ck${a.includes(o)?' on':''}" data-act="check" data-k="${f.k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`}
@@ -596,7 +597,15 @@ async function locate(){
     },
     {enableHighAccuracy:true,timeout:20000,maximumAge:0});
 }
-function setPin(ll){const m=M();m.pin=ll;m.c=ll;m.z=19;if(MAPCTL)MAPCTL.goto(ll);touch();toast('ปักหมุดแล้ว ✓')}
+function goCoord(){
+  const mm=(cur.d.coord||'').match(/(-?\d{1,3}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)/);
+  if(!mm)return toast('กรอกพิกัดเป็น ละติจูด, ลองจิจูด เช่น 13.7563, 100.5018');
+  let la=+mm[1],lo=+mm[2];
+  if(Math.abs(la)>90&&Math.abs(lo)<=90)[la,lo]=[lo,la]; /* สลับให้ถ้ากรอกกลับด้าน */
+  if(Math.abs(la)>90||Math.abs(lo)>180)return toast('ค่าพิกัดไม่ถูกต้อง');
+  setPin([la,lo]);
+}
+function setPin(ll){const m=M();m.pin=ll;m.c=ll;m.z=19;cur.d.coord=ll[0].toFixed(6)+', '+ll[1].toFixed(6);const ci=$('#coordIn');if(ci)ci.value=cur.d.coord;if(MAPCTL)MAPCTL.goto(ll);touch();toast('ปักหมุดแล้ว ✓')}
 
 async function initMap(){
   if(MAP){try{MAP.remove()}catch{}MAP=null;MAPCTL=null}
@@ -665,6 +674,7 @@ app.addEventListener('input',e=>{
   cur.d[k]=e.target.value;touch();
   if(k==='project'){const h=document.querySelector('header.top h1');if(h)h.textContent=e.target.value||'งานสำรวจใหม่'}
 });
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='coordIn'){e.preventDefault();goCoord()}});
 app.addEventListener('change',e=>{
   if(e.target.id==='imp'){importJSON(e.target.files[0]);return}
   const k=e.target.dataset.pick;
@@ -708,6 +718,7 @@ app.addEventListener('click',async e=>{
     case 'sketch':openAnn(k,-1,true);break;
     case 'del':if(await dlg('ลบรูปนี้?')){cur.d[k].splice(i,1);touch();render(true)}break;
     case 'geo':geoSearch();break;
+    case 'gocoord':goCoord();break;
     case 'locate':locate();break;
     case 'sigclear':cur.d[k]='';touch();render(true);break;
   }
