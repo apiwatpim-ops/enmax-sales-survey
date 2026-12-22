@@ -788,7 +788,6 @@ async function initMap(){
     const ri=$('#rinfo');
     if(ri){let tl=0,last=0;for(let j=1;j<tmp.length;j++){last=dist(tmp[j-1],tmp[j]);tl+=last}
       ri.textContent=tmp.length?`จุดที่ ${tmp.length} · ยาวรวม ${fmt(tl)} ม.${tmp.length>1?` · ช่วงล่าสุด ${fmt(last)} ม.`:''}${tmp.length>=3?' · กด ✔ ปิดหลังคาเมื่อครบทุกมุม':''}`:'ยังไม่มีจุด – แตะมุมหลังคาจุดแรก'}
-    if(m.pin)L.circleMarker(m.pin,{radius:8,color:'#fff',weight:3,fillColor:'#dc2626',fillOpacity:1,interactive:false}).addTo(grp);
     if(!dragging){hg.clearLayers();if(sel!=null&&mode==='pan')handles()}
     const eb=$('#mt-edit');if(eb)eb.hidden=!(sel!=null&&mode==='pan');
     stats();
