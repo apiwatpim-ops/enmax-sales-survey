@@ -156,7 +156,7 @@ const STEPS=[
   {k:'address',l:'ที่อยู่ / สถานที่ติดตั้ง',type:'textarea'},
   {type:'mapsearch'}]},
  {t:'3 · แผนที่ วาดหลังคา และวางแผง',f:[
-  {k:'map',type:'map',hint:'ซูมเข้าไปที่หลังคา แล้วแตะกลางหลังคา 1 ครั้ง ระบบหาขอบอาคารและบอกขนาดให้ทันที · ถ้าหาไม่เจอ กด 🏠 วาดเอง แล้วแตะมุมหลังคาทีละจุด + ✔ ปิดหลังคา · กด ▦ วางแผง แล้วแตะบนหลังคาเพื่อวางแผง'}]},
+  {k:'map',type:'map',hint:'ซูมเข้าไปที่หลังคา แล้วแตะกลางหลังคา 1 ครั้ง ระบบหาขอบอาคารและบอกขนาดให้ทันที · ถ้าหาไม่เจอ กด 🏠 วาดเอง แล้วแตะมุมหลังคาทีละจุด + ✔ ปิดหลังคา · กด ▦ วางแผง แล้วแตะกลางหลังคา ระบบวางแผงเต็มหลังคาตามขนาดที่ได้'}]},
 ]},
 {id:'e',title:'หลังคา/อุปกรณ์',icon:'🔋',sections:[
  {t:'ประเภทหลังคาและข้อมูลอาคาร',f:[
@@ -672,11 +672,11 @@ async function initMap(){
   const Z=19,WX=(lng)=>(lng+180)/360*256*2**Z,WY=(lat)=>{const s=Math.sin(lat*Math.PI/180);return(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**Z};
   const LNG=x=>x/(256*2**Z)*360-180,LAT=y=>{const n=Math.PI-2*Math.PI*y/(256*2**Z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))};
   const loadTile=(x,y)=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${Z}/${y}/${x}`});
-  async function autoRoof(ll){
+  async function autoRoof(ll,fill){
     if(busy)return;busy=true;toast('กำลังหาขอบหลังคา…');
     try{
       const gk=LS.get('gkey');
-      if(gk){const pts=await googleRoof(gk,ll);if(pts){m.roofs.push({pts,dim:true,auto:true});changed();showInfo(m.roofs.length-1);return}}
+      if(gk){const pts=await googleRoof(gk,ll);if(pts){m.roofs.push({pts,dim:true,auto:true});changed();doneRoof(fill);return}}
       const px=WX(ll[1]),py=WY(ll[0]),tx=Math.floor(px/256),ty=Math.floor(py/256);
       const cv=document.createElement('canvas');cv.width=cv.height=768;const cx=cv.getContext('2d',{willReadFrequently:true});
       const ims=await Promise.all([-1,0,1].flatMap(dy=>[-1,0,1].map(async dx=>[dx,dy,await loadTile(tx+dx,ty+dy)])));
@@ -721,8 +721,27 @@ async function initMap(){
       let pa=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];pa+=p[0]*q[1]-q[0]*p[1]}pa=Math.abs(pa)/2;
       if(pa/best.a>0.8||poly.length>10){const c=Math.cos(best.th),s=Math.sin(best.th);poly=[[best.x0,best.y0],[best.x1,best.y0],[best.x1,best.y1],[best.x0,best.y1]].map(([x,y])=>[x*c-y*s,x*s+y*c])}
       const pts=poly.map(([x,y])=>[LAT(y+(ty-1)*256),LNG(x+(tx-1)*256)]);
-      m.roofs.push({pts,dim:true,auto:true});changed();showInfo(m.roofs.length-1);
+      m.roofs.push({pts,dim:true,auto:true});changed();doneRoof(fill);
     }catch(e){toast('แยกหลังคาไม่สำเร็จ – กด 🏠 วาดเอง')}finally{busy=false}
+  }
+  const doneRoof=fill=>{const i=m.roofs.length-1;fill?fillPanels(i):showInfo(i)};
+  /* วางแผงเต็มหลังคา: เรียงตามแนวขอบยาวที่สุด เว้นขอบ 0.3 ม. ช่องว่าง 2 ซม. */
+  function fillPanels(i){
+    const r=m.roofs[i];if(!r)return;const o=r.pts[0],P=proj(o[0]),xy=r.pts.map(p=>P.f(p,o));
+    let th=0,ml=0;xy.forEach((a,j)=>{const b=xy[(j+1)%xy.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>ml){ml=l;th=Math.atan2(b[1]-a[1],b[0]-a[0])}});
+    const c=Math.cos(th),s=Math.sin(th),fr=xy.map(p=>[p[0]*c+p[1]*s,-p[0]*s+p[1]*c]);
+    const u0=Math.min(...fr.map(p=>p[0])),u1=Math.max(...fr.map(p=>p[0])),v0=Math.min(...fr.map(p=>p[1])),v1=Math.max(...fr.map(p=>p[1]));
+    const pin=(pt,poly)=>{let k=false;for(let a=0,b=poly.length-1;a<poly.length;b=a++){if((poly[a][1]>pt[1])!==(poly[b][1]>pt[1])&&pt[0]<(poly[b][0]-poly[a][0])*(pt[1]-poly[a][1])/(poly[b][1]-poly[a][1])+poly[a][0])k=!k}return k};
+    const sb=.3,g=.02,w=m.pw,l=m.pl;
+    m.panels=m.panels.filter(p=>!inPoly(p.c,r.pts));
+    let n=0;
+    for(let v=v0+sb;v+l<=v1-sb+1e-6&&n<3000;v+=l+g)for(let u=u0+sb;u+w<=u1-sb+1e-6&&n<3000;u+=w+g){
+      const cs4=[[u,v],[u+w,v],[u+w,v+l],[u,v+l],[u+w/2,v+l/2]];
+      if(!cs4.every(q=>pin(q,fr)))continue;
+      const uc=u+w/2,vc=v+l/2,x=uc*c-vc*s,y=uc*s+vc*c;
+      m.panels.push({c:P.b([x,y],o),w,l,r:-th*180/Math.PI});n++}
+    changed();map.closePopup();
+    toast(n?('วางแผง '+n+' แผง บนหลังคาผืนที่ '+(i+1)):'หลังคาเล็กเกินกว่าจะวางแผงได้');
   }
   function showInfo(i){
     const r=m.roofs[i];if(!r)return;
@@ -769,7 +788,7 @@ async function initMap(){
   map.on('click',e=>{const ll=[e.latlng.lat,e.latlng.lng];
     if(mode==='roof'){tmp.push(ll);draw()}
     else if(mode==='pan')autoRoof(ll);
-    else if(mode==='panel'){m.panels.push({c:ll,w:m.pw,l:m.pl,r:m.rot});changed()}});
+    else if(mode==='panel'){const ri=m.roofs.findIndex(r=>inPoly(ll,r.pts));if(ri>=0)fillPanels(ri);else autoRoof(ll,true)}});
   map.on('moveend',()=>{const c=map.getCenter();m.c=[c.lat,c.lng];m.z=map.getZoom()});
   const num=(id,key)=>{$(id).onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){m[key]=v;if(key==='slope'){changed()}else touch()}}};
   num('#mpw','pw');num('#mpl','pl');num('#mrot','rot');num('#mslope','slope');
