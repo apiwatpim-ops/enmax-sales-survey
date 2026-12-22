@@ -665,7 +665,7 @@ async function initMap(){
         while(st.length){const p=st.pop(),x=p%W,y=(p-x)/W;cnt++;
           for(const q of [p-1,p+1,p-W,p+W]){const qx=q%W,qy=(q-qx)/W;if(qx<sx-R||qx>sx+R||qy<sy-R||qy>sy+R){hit=true;continue}if(mk[q])continue;
             const k=q*4,d=Math.hypot(D[k]-seed[0],D[k+1]-seed[1],D[k+2]-seed[2]);if(d<=tol){mk[q]=1;st.push(q)}}}
-        if(!hit&&cnt>40&&cnt<45000){mask=mk;break}}
+        if(!hit&&cnt>250&&cnt<45000){mask=mk;break}}
       if(!mask)return toast('แยกหลังคาจากภาพไม่ได้ (สีหลังคากลืนกับพื้นข้างเคียง) – กด 🏠 วาดเอง');
       /* ตัดเส้นบางๆ ที่รั่ว: erode แล้ว dilate (5x5) แล้วเก็บเฉพาะก้อนที่มีจุดแตะ */
       const box=(src,v)=>{const o=new Uint8Array(W*W);for(let y=2;y<W-2;y++)for(let x=2;x<W-2;x++){let a=v?0:1;
