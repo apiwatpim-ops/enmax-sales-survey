@@ -253,7 +253,9 @@ const STEPS=[
 
 /* เลขหัวข้อเรียง 1,2,3,... ต่อเนื่องทั้งฟอร์ม (ตัดเลขเก่าออกก่อน) */
 let secNo=0;
-STEPS.forEach(S=>S.sections.forEach(x=>{x.t=`${++secNo}. ${x.t.replace(/^(ส่วนที่\s*)?\d+\s*[·.]\s*/,'')}`}));
+STEPS.forEach(S=>S.sections.forEach(x=>{x.t=`${++secNo}. ${x.t.replace(/^(ส่วนที่\s*)?\d+\s*[·.]\s*/,'')}`;
+  /* ทุกหัวข้อมีช่องใส่รูปประกอบ (หัวข้อที่มีช่องรูปอยู่แล้วไม่เพิ่มซ้ำ) */
+  if(!x.f.some(f=>f.type==='photo'))x.f.push({k:'ph'+secNo,l:'📷 รูปประกอบหัวข้อนี้',type:'photo',max:8,sketch:1})}));
 
 /* ---------------- utils ---------------- */
 const $=s=>document.querySelector(s);
