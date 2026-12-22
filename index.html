@@ -78,7 +78,7 @@ nav.tabs button.done .i::after{content:"✓";font-size:10px;color:#fff;backgroun
 .mset input{width:64px;padding:5px 6px;border:1px solid var(--bd);border-radius:6px}
 .mtip{background:rgba(255,255,255,.85);border:0;box-shadow:none;font-weight:700;color:#92400e}
 /* ---------- report ---------- */
-#report{background:#fff;max-width:210mm;margin:0 auto;padding:10mm;color:#000;font-size:12.5px}
+#report,.rpx{background:#fff;max-width:210mm;margin:0 auto;padding:10mm;color:#000;font-size:12.5px}
 .rp-h{display:flex;border:1px solid #000;margin-bottom:6px}
 .rp-h>div{padding:6px 10px}
 .rp-logo{font-weight:900;font-size:26px;color:var(--g);letter-spacing:2px;border-right:1px solid #000;line-height:1}
@@ -412,8 +412,52 @@ function reportHTML(d){
   return h+`<div class="rp-ft"><span>Doc No. / รหัสเอกสาร: ${DOC_NO}</span><span>พิมพ์เมื่อ ${new Date().toLocaleString('th-TH')}</span></div>`;
 }
 function renderReport(){
-  $('#app').innerHTML=`<header class="top noprint"><button class="ib" data-act="form">‹ กลับแก้ไข</button><div style="flex:1"><h1>รายงานสำรวจ</h1></div><button class="ib" data-act="print">🖨 พิมพ์ / PDF</button></header>
-  <main><div class="hint noprint" style="margin-bottom:8px">กด “พิมพ์ / PDF” แล้วเลือก “บันทึกเป็น PDF” เพื่อส่งงานให้ทีม</div><div id="report" class="card">${reportHTML(cur.d)}</div></main>`;
+  $('#app').innerHTML=`<header class="top noprint"><button class="ib" data-act="form">‹ กลับแก้ไข</button><div style="flex:1"><h1>รายงานสำรวจ</h1></div><button class="ib" data-act="pdf">⇩ ส่งออก PDF</button><button class="ib" data-act="print">🖨 พิมพ์</button></header>
+  <main><div class="hint noprint" style="margin-bottom:8px">กด “ส่งออก PDF” เพื่อดาวน์โหลดไฟล์ A4 ส่งให้ทีม (ต้องมีอินเทอร์เน็ตตอนสร้างครั้งแรก)</div><div id="report" class="card">${reportHTML(cur.d)}</div></main>`;
+}
+
+/* ---------------- ส่งออก PDF (html2canvas + jsPDF จาก cdnjs) ---------------- */
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error(u));document.head.appendChild(s)})}
+async function loadPdfLibs(){
+  if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+}
+async function exportPDF(btn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent='⏳ กำลังสร้าง…';
+  const host=document.createElement('div');
+  try{
+    await loadPdfLibs();
+    host.style.cssText='position:fixed;left:-10000px;top:0;width:718px;background:#fff';
+    host.innerHTML=`<div class="rpx" style="width:718px;max-width:none;padding:0;margin:0">${reportHTML(cur.d)}</div>`;
+    document.body.appendChild(host);
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+    const PW=190,PH=277,M=10;let y=0;
+    for(const el of [...host.firstChild.children]){
+      const c=await html2canvas(el,{scale:2,backgroundColor:'#fff',logging:false});
+      const h=c.height/c.width*PW;
+      if(h<=PH){
+        if(y+h>PH&&y>0){pdf.addPage();y=0}
+        pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',M,M+y,PW,h);y+=h+1.5;
+      }else{ /* ส่วนที่สูงเกินหนึ่งหน้า: ตัดเป็นช่วง */
+        const per=Math.floor(PH/PW*c.width);let off=0;
+        while(off<c.height){
+          if(y>0){pdf.addPage();y=0}
+          const sh=Math.min(per,c.height-off),sl=document.createElement('canvas');
+          sl.width=c.width;sl.height=sh;sl.getContext('2d').drawImage(c,0,off,c.width,sh,0,0,c.width,sh);
+          const hh=sh/c.width*PW;pdf.addImage(sl.toDataURL('image/jpeg',.9),'JPEG',M,M,PW,hh);y=hh+1.5;off+=sh;
+        }
+      }
+    }
+    const n=pdf.getNumberOfPages();pdf.setFontSize(8);pdf.setTextColor(110);
+    for(let i=1;i<=n;i++){pdf.setPage(i);pdf.text(`${i}/${n}`,200,292,{align:'right'})}
+    const nm=`Survey_${(cur.d.pj||cur.d.project||cur.id).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)}_${cur.d.date||today()}.pdf`;
+    if(DIR&&dirState==='granted'){
+      try{const folder=(cur.d.project||'untitled').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)+'_'+cur.id;
+        await wfile(await DIR.getDirectoryHandle(folder,{create:true}),nm,pdf.output('blob'))}catch{}
+    }
+    pdf.save(nm);toast(`สร้าง PDF แล้ว ✓ (${n} หน้า)`);
+  }catch(e){toast('สร้าง PDF ไม่สำเร็จ – ตรวจอินเทอร์เน็ต หรือใช้ปุ่ม “พิมพ์”')}
+  finally{host.remove();btn.disabled=false;btn.textContent=old}
 }
 
 /* ---------------- signatures ---------------- */
@@ -632,6 +676,7 @@ app.addEventListener('click',async e=>{
     case 'form':view='form';render();break;
     case 'report':clearTimeout(saveT);await dbPut(cur);view='report';render();break;
     case 'print':window.print();break;
+    case 'pdf':exportPDF(t);break;
     case 'step':step=i;render();break;
     case 'next':step++;render();break;
     case 'prev':step--;render();break;
