@@ -182,7 +182,7 @@ const STEPS=[
   {k:'lon',l:'ขนาดลอนหลังคา',type:'text'},
   {k:'leak',l:'รอยรั่วและโอกาสเกิดการรั่ว (ระบุตำแหน่งที่รูปภาพ)',type:'number',u:'จุด'}]},
  {t:'ส่วนที่ 2 · แผงโซล่าเซลล์',f:[
-  {k:'pvSpec',l:'ยี่ห้อ / รุ่น / ขนาด (เช่น Jinko Tiger Neo 585W)',type:'text'},
+  {k:'pvSpec',l:'ยี่ห้อ / รุ่น / ขนาด (เลือกจากรายการ หรือพิมพ์เองได้)',type:'text',list:["AIKO-A665-MDE72Dw Solar PV Module","AIKO-A670-MDE72Mw Solar PV Module [LOCAL เช็ค Stock ก่อนสั่ง]","JA Solar JAM66D46-740 Solar PV Module","Longi LR7-72HVH-650M Solar PV Module (Hi-MO X10)","Longi LR8-66HVD-650M Solar PV Module (Hi-MO X10)","Runergy HY-DH144N8-580 Solar PV Module (TIS-MIT)","Runergy HY-DH156N8 635w (TIS/MIT)","TrinaSolar TSM-NEG19RC.20 635W Solar PV Module (Bi-facial)","TrinaSolar TSM-NEG21C.20 725W Solar PV Module","TrinaSolar TSM-NEG21C.20 730W Solar PV Module","URE Solar FBF585W Solar PV Module (Bifacial)","URE Solar FBF630W Solar PV Module (Bifacial-N Type)","URE Solar FBF650W Solar PV Module (Bifacial-N Type)","URE Solar FCF710W Solar PV Module (Bifacial-N Type)","URE Solar FCK665W Solar PV Module"]},
   {k:'pvQty',l:'จำนวนแผง',type:'number',u:'แผง',half:1}]},
  {t:'ส่วนที่ 2 · อินเวอร์เตอร์',f:[
   {k:'invSpec',l:'ยี่ห้อ / รุ่น / ขนาด (เช่น Huawei SUN2000-5KTL)',type:'text'},
@@ -350,7 +350,7 @@ function fieldHTML(f,d){
       <canvas class="sig" width="700" height="260" data-k="${f.k}"></canvas>
       <div style="text-align:right;margin-top:4px"><button type="button" class="btn gr" style="padding:4px 10px;font-size:13px" data-act="sigclear" data-k="${f.k}">ล้างลายเซ็น</button></div></div>`;
     default:
-      return `<div class="${cls}">${L}${H}<div class="${f.u?'ug':''}"><input type="${f.type}" ${f.type==='number'?'inputmode="decimal" step="any"':''} data-k="${f.k}" value="${esc(v)}">${f.u?`<span>${esc(f.u)}</span>`:''}</div></div>`;
+      return `<div class="${cls}">${L}${H}<div class="${f.u?'ug':''}"><input type="${f.type}" ${f.list?`list="dl_${f.k}" autocomplete="off"`:''} ${f.type==='number'?'inputmode="decimal" step="any"':''} data-k="${f.k}" value="${esc(v)}">${f.u?`<span>${esc(f.u)}</span>`:''}</div>${f.list?`<datalist id="dl_${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}</div>`;
   }
 }
 
