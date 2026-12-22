@@ -256,12 +256,36 @@ const tx=async(mode,fn)=>{const db=await DB;return new Promise((res,rej)=>{const
 const dbAll=async()=>(await DB)?tx('readonly',s=>s.getAll()):[...MEM.values()];
 const dbPut=async o=>(await DB)?tx('readwrite',s=>s.put(o)):void MEM.set(o.id,o);
 const dbDel=async id=>(await DB)?tx('readwrite',s=>s.delete(id)):void MEM.delete(id);
+/* ---------- เก็บลงโฟลเดอร์ในเครื่อง (เช่น D:\) ผ่าน File System Access API ---------- */
+let DIR=null,dirState='none',diskT,diskSig={};
+const FS_OK=typeof window.showDirectoryPicker==='function';
+async function wfile(dir,name,data){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(data);await w.close()}
+function dataUrlToBlob(u){const[h,b]=u.split(','),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.match(/:(.*?);/)[1]})}
+const photoKeys=d=>Object.entries(d).filter(([,v])=>Array.isArray(v)&&v[0]&&v[0].src);
+async function saveDisk(s){
+  if(!DIR||dirState!=='granted'||!s)return false;
+  try{
+    const nm=(s.d.project||'untitled').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)+'_'+s.id;
+    const sub=await DIR.getDirectoryHandle(nm,{create:true});
+    await wfile(sub,'survey.json',JSON.stringify(s));
+    const pk=photoKeys(s.d),sig=pk.map(([k,v])=>k+v.map(p=>p.id+p.src.length)).join('|');
+    if(diskSig[s.id]!==sig){
+      try{await sub.removeEntry('photos',{recursive:true})}catch{}
+      if(pk.length){const ph=await sub.getDirectoryHandle('photos',{create:true});
+        for(const[k,v]of pk)for(let i=0;i<v.length;i++)await wfile(ph,`${k}_${i+1}.jpg`,dataUrlToBlob(v[i].src))}
+      diskSig[s.id]=sig;
+    }
+    return true;
+  }catch(e){toast('⚠ เขียนลงโฟลเดอร์ไม่สำเร็จ');return false}
+}
+function queueDisk(s){clearTimeout(diskT);if(DIR&&dirState==='granted')diskT=setTimeout(()=>saveDisk(s),2000)}
+async function askDirPerm(){if(DIR&&dirState!=='granted'){try{dirState=await DIR.requestPermission({mode:'readwrite'})}catch{}}}
 DB.then(db=>{if(!db)setTimeout(()=>toast('⚠ บันทึกในเครื่องไม่ได้ ข้อมูลจะหายเมื่อปิดหน้า – ส่งออก JSON ไว้'),500)});
 
 /* ---------------- state ---------------- */
 let cur=null,view='home',step=0,list=[];
 let saveT;
-function touch(){cur.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{await dbPut(cur);toast('บันทึกแล้ว ✓')},450);updateProgress()}
+function touch(){cur.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{await dbPut(cur);toast('บันทึกแล้ว ✓');queueDisk(cur)},450);updateProgress()}
 function fieldsOf(d){return STEPS.flatMap(s=>s.sections.flatMap(x=>x.f)).filter(f=>f.k&&!f.opt&&(!f.if||f.if(d)))}
 const isFilled=(f,d)=>{const v=d[f.k];if(f.type==='map')return !!(v&&(v.roofs.length||v.panels.length));return Array.isArray(v)?v.length>0:!!v};
 function pct(d,fs=fieldsOf(d)){return fs.length?Math.round(fs.filter(f=>isFilled(f,d)).length/fs.length*100):0}
@@ -312,13 +336,27 @@ function render(keepScroll){
   if(view==='form'){initSigs();initMap()}
 }
 
-async function loadList(){list=(await dbAll()).sort((a,b)=>b.updated-a.updated)}
+async function loadList(){
+  const all=await dbAll(),r=all.find(x=>x.id==='__dir');
+  if(r&&r.h&&!DIR)DIR=r.h;
+  list=all.filter(x=>x.id!=='__dir').sort((a,b)=>b.updated-a.updated);
+  if(DIR){try{dirState=await DIR.queryPermission({mode:'readwrite'})}catch{dirState='denied'}}
+}
+function dirCard(){
+  if(!FS_OK)return `<div class="card note">💾 เบราว์เซอร์นี้เลือกโฟลเดอร์เก็บข้อมูลไม่ได้ – ใช้ Chrome หรือ Edge บนคอมพิวเตอร์ เพื่อบันทึกลงไดรฟ์ D: · ตอนนี้ข้อมูลเก็บในเบราว์เซอร์ และส่งออก JSON ได้</div>`;
+  const st=!DIR?'ยังไม่ได้เลือกโฟลเดอร์ – ข้อมูลเก็บในเบราว์เซอร์เท่านั้น':dirState==='granted'?`✅ บันทึกอัตโนมัติลงโฟลเดอร์ <b>${esc(DIR.name)}</b> (ไฟล์ survey.json + รูปใน photos/)`:`⚠ โฟลเดอร์ <b>${esc(DIR.name)}</b> รอสิทธิ์ใช้งาน – กด “เชื่อมต่อใหม่”`;
+  return `<div class="card"><h2>💾 เก็บข้อมูลลงไดรฟ์ D: ของเครื่องนี้</h2><div class="hint" style="margin:0 0 8px">${st}</div><div class="btns">
+   <button class="btn alt" data-act="pickdir">📁 ${DIR?'เปลี่ยน':'เลือก'}โฟลเดอร์ (เช่น D:\\Sales Survey Data)</button>
+   ${DIR&&dirState!=='granted'?'<button class="btn" data-act="reauth">🔓 เชื่อมต่อใหม่</button>':''}
+   ${DIR&&dirState==='granted'?'<button class="btn alt" data-act="impdir">⇩ นำเข้างานจากโฟลเดอร์</button><button class="btn gr" data-act="syncdir">⇧ บันทึกทุกงานลงโฟลเดอร์</button>':''}</div></div>`;
+}
 async function renderHome(){
   await loadList();
   $('#app').innerHTML=`<header class="top"><div style="flex:1"><h1>ENMAX · Sales Site Survey</h1><div class="sub">แบบฟอร์มสำรวจลูกค้า งานติดตั้งบ้าน</div></div></header>
   <main>
    <div class="btns" style="margin-bottom:14px"><button class="btn" data-act="new">＋ สำรวจงานใหม่</button>
    <label class="btn alt">⇪ นำเข้าไฟล์ (.json)<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
+   ${dirCard()}
    ${list.length?list.map(s=>`<div class="card item"><div class="m"><b>${esc(s.d.project)||'(ยังไม่ระบุชื่อโครงการ)'}</b><small>${esc(s.d.pj)||'-'} · ${esc(s.d.date)||''} · ${esc(s.d.address||'').slice(0,40)}</small></div>
      <span class="pill">${pct(s.d)}%</span>
      <button class="btn" data-act="open" data-id="${s.id}">เปิด</button>
@@ -566,12 +604,24 @@ app.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act,k=t.dataset.k,i=+t.dataset.i;
   switch(a){
-    case 'new':{const def=JSON.parse(LS.get('enmax-def')||'{}');
+    case 'pickdir':{
+      let h;try{h=await showDirectoryPicker({id:'enmax-survey',mode:'readwrite'})}catch{break}
+      DIR=h;dirState='granted';await dbPut({id:'__dir',h});await loadList();
+      for(const s of list)await saveDisk(s);
+      toast('เลือกโฟลเดอร์แล้ว ✓');render();break}
+    case 'reauth':await askDirPerm();if(dirState==='granted')for(const s of list)await saveDisk(s);render();break;
+    case 'syncdir':{for(const s of list)await saveDisk(s);toast('บันทึกลงโฟลเดอร์แล้ว ✓');break}
+    case 'impdir':{let n=0;
+      try{for await(const[,h]of DIR.entries()){if(h.kind!=='directory')continue;
+        try{const f=await(await h.getFileHandle('survey.json')).getFile(),o=JSON.parse(await f.text()),ex=list.find(s=>s.id===o.id);
+          if(o.id&&o.d&&(!ex||ex.updated<o.updated)){await dbPut(o);n++}}catch{}}}catch{toast('อ่านโฟลเดอร์ไม่สำเร็จ')}
+      toast(`นำเข้า ${n} งาน`);render();break}
+    case 'new':{await askDirPerm();const def=JSON.parse(LS.get('enmax-def')||'{}');
       cur={id:uid(),updated:Date.now(),d:{company:def.company||'',checker:def.checker||'',date:today()}};await dbPut(cur);view='form';step=0;render();break}
-    case 'open':cur=list.find(s=>s.id===t.dataset.id);view='form';step=0;render();break;
+    case 'open':await askDirPerm();cur=list.find(s=>s.id===t.dataset.id);view='form';step=0;render();break;
     case 'remove':if(await dlg('ลบงานสำรวจนี้ถาวร? (กู้คืนไม่ได้)')){await dbDel(t.dataset.id);render()}break;
     case 'export':exportJSON(list.find(s=>s.id===t.dataset.id));break;
-    case 'home':clearTimeout(saveT);LS.set('enmax-def',JSON.stringify({company:cur.d.company,checker:cur.d.checker}));await dbPut(cur);view='home';render();break;
+    case 'home':clearTimeout(saveT);LS.set('enmax-def',JSON.stringify({company:cur.d.company,checker:cur.d.checker}));await dbPut(cur);await saveDisk(cur);view='home';render();break;
     case 'form':view='form';render();break;
     case 'report':clearTimeout(saveT);await dbPut(cur);view='report';render();break;
     case 'print':window.print();break;
