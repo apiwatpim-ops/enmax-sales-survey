@@ -643,24 +643,60 @@ async function initMap(){
     const st=mapStats(m),n=m.panels.length,kw='';
     $('#mapst').textContent=`หลังคา ${m.roofs.length} ผืน รวม ${fmt(st.area)} ตร.ม. · แผง ${n} แผง${kw}${mode==='roof'?` · กำลังวาด ${tmp.length} จุด`:''}`;
   }
-  /* แตะกลางหลังคา → หาขอบอาคารจาก OpenStreetMap (Overpass) แล้วบอกขนาดทันที */
   let busy=false;
+  /* แตะกลางหลังคา → แยกพื้นที่สีใกล้เคียงจากภาพดาวเทียม (region growing) แล้วบอกขนาดทันที */
+  const Z=19,WX=(lng)=>(lng+180)/360*256*2**Z,WY=(lat)=>{const s=Math.sin(lat*Math.PI/180);return(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**Z};
+  const LNG=x=>x/(256*2**Z)*360-180,LAT=y=>{const n=Math.PI-2*Math.PI*y/(256*2**Z);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))};
+  const loadTile=(x,y)=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${Z}/${y}/${x}`});
   async function autoRoof(ll){
-    if(busy)return;busy=true;toast('กำลังหาขอบหลังคา…');
+    if(busy)return;busy=true;toast('กำลังแยกหลังคาจากภาพดาวเทียม…');
     try{
-      const q=`[out:json][timeout:20];way(around:40,${ll[0]},${ll[1]})["building"];out geom;`;
-      let data=null;
-      /* ยิงหลายเซิร์ฟเวอร์พร้อมกัน ใช้ตัวแรกที่ตอบ JSON ถูกต้อง (บางตัวล่ม/ช้าเป็นระยะ) */
-      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
-      try{data=await Promise.any(['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'].map(async u=>{
-        const r=await fetch(u+'?data='+encodeURIComponent(q),{signal:ac.signal});if(!r.ok)throw 0;const j=JSON.parse(await r.text());if(!j||!j.elements)throw 0;return j}))}catch{data=null}
-      clearTimeout(to);ac.abort();
-      if(!data)return toast('หาหลังคาอัตโนมัติไม่ได้ (ต้องมีอินเทอร์เน็ต) – กด 🏠 วาดเอง');
-      const ring=data.elements.filter(e=>e.geometry&&e.geometry.length>=4).map(e=>e.geometry.map(g=>[g.lat,g.lon])).find(rg=>inPoly(ll,rg));
-      if(!ring)return toast('ไม่พบอาคารตรงจุดนี้ในฐานข้อมูลแผนที่ – กด 🏠 วาดเอง แล้วแตะมุมหลังคา');
-      const f=ring[0],l=ring[ring.length-1],pts=(f[0]===l[0]&&f[1]===l[1])?ring.slice(0,-1):ring;
+      const px=WX(ll[1]),py=WY(ll[0]),tx=Math.floor(px/256),ty=Math.floor(py/256);
+      const cv=document.createElement('canvas');cv.width=cv.height=768;const cx=cv.getContext('2d',{willReadFrequently:true});
+      const ims=await Promise.all([-1,0,1].flatMap(dy=>[-1,0,1].map(async dx=>[dx,dy,await loadTile(tx+dx,ty+dy)])));
+      if(!ims.some(t=>t[2]))return toast('โหลดภาพดาวเทียมไม่ได้ (ต้องมีอินเทอร์เน็ต) – กด 🏠 วาดเอง');
+      ims.forEach(([dx,dy,im])=>{if(im)cx.drawImage(im,(dx+1)*256,(dy+1)*256)});
+      let img;try{img=cx.getImageData(0,0,768,768)}catch{return toast('อ่านภาพดาวเทียมไม่ได้ – กด 🏠 วาดเอง')}
+      const W=768,D=img.data,sx=Math.round(px-(tx-1)*256),sy=Math.round(py-(ty-1)*256),R=250;
+      let seed=[0,0,0],n0=0;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const k=((sy+j)*W+sx+i)*4;seed[0]+=D[k];seed[1]+=D[k+1];seed[2]+=D[k+2];n0++}seed=seed.map(v=>v/n0);
+      let mask=null;
+      for(const tol of [32,24,17]){
+        const mk=new Uint8Array(W*W),st=[sy*W+sx];mk[sy*W+sx]=1;let cnt=0,hit=false;
+        while(st.length){const p=st.pop(),x=p%W,y=(p-x)/W;cnt++;
+          for(const q of [p-1,p+1,p-W,p+W]){const qx=q%W,qy=(q-qx)/W;if(qx<sx-R||qx>sx+R||qy<sy-R||qy>sy+R){hit=true;continue}if(mk[q])continue;
+            const k=q*4,d=Math.hypot(D[k]-seed[0],D[k+1]-seed[1],D[k+2]-seed[2]);if(d<=tol){mk[q]=1;st.push(q)}}}
+        if(!hit&&cnt>40){mask=mk;break}}
+      if(!mask)return toast('แยกหลังคาจากภาพไม่ได้ (สีหลังคากลืนกับพื้นข้างเคียง) – กด 🏠 วาดเอง');
+      /* ตัดเส้นบางๆ ที่รั่ว: erode แล้ว dilate (5x5) แล้วเก็บเฉพาะก้อนที่มีจุดแตะ */
+      const box=(src,v)=>{const o=new Uint8Array(W*W);for(let y=2;y<W-2;y++)for(let x=2;x<W-2;x++){let a=v?0:1;
+        for(let j=-2;j<=2&&(v?!a:a);j++)for(let i=-2;i<=2;i++){const s=src[(y+j)*W+x+i];if(v?s:!s){a=v?1:0;break}}o[y*W+x]=a}return o};
+      let m2=box(box(mask,0),1);if(!m2[sy*W+sx])m2=mask;
+      const lab=new Uint8Array(W*W),st2=[sy*W+sx];lab[sy*W+sx]=1;
+      while(st2.length){const p=st2.pop();for(const q of [p-1,p+1,p-W,p+W])if(m2[q]&&!lab[q]){lab[q]=1;st2.push(q)}}
+      /* ตามเส้นขอบ (Moore) */
+      let s0=-1;for(let i=0;i<W*W;i++)if(lab[i]){s0=i;break}
+      const DR=[[-1,0],[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1]],is=(x,y)=>x>=0&&y>=0&&x<W&&y<W&&lab[y*W+x];
+      let cx0=s0%W,cy0=(s0-cx0)/W,bd=0;const start=[cx0,cy0],path=[[cx0,cy0]];
+      for(let it=0;it<200000;it++){let found=false;
+        for(let k=1;k<=8;k++){const d=(bd+k)%8,nx=cx0+DR[d][0],ny=cy0+DR[d][1];
+          if(is(nx,ny)){const pd=(bd+k-1)%8,bx=cx0+DR[pd][0]-nx,by=cy0+DR[pd][1]-ny;bd=DR.findIndex(v=>v[0]===bx&&v[1]===by);cx0=nx;cy0=ny;found=true;break}}
+        if(!found)break;if(cx0===start[0]&&cy0===start[1])break;path.push([cx0,cy0])}
+      /* ลดจุด (Douglas-Peucker) */
+      const dp=(a,e)=>{if(a.length<3)return a;const [p,q]=[a[0],a[a.length-1]];let md=0,mi=0;const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1;
+        for(let i=1;i<a.length-1;i++){const d=Math.abs(dy*(a[i][0]-p[0])-dx*(a[i][1]-p[1]))/L;if(d>md){md=d;mi=i}}
+        return md>e?dp(a.slice(0,mi+1),e).slice(0,-1).concat(dp(a.slice(mi),e)):[p,q]};
+      let far=0,fd=0;path.forEach((p,i)=>{const d=Math.hypot(p[0]-path[0][0],p[1]-path[0][1]);if(d>fd){fd=d;far=i}});
+      let poly=dp(path.slice(0,far+1),3).slice(0,-1).concat(dp(path.slice(far).concat([path[0]]),3).slice(0,-1));
+      if(poly.length<3)return toast('แยกหลังคาจากภาพไม่ได้ – กด 🏠 วาดเอง');
+      /* ถ้าเกือบเป็นสี่เหลี่ยม ให้ปรับเป็นสี่เหลี่ยมหมุนที่พอดีที่สุด */
+      let best=null;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],th=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(-th),s=Math.sin(-th);
+        const xs=poly.map(p=>p[0]*c-p[1]*s),ys=poly.map(p=>p[0]*s+p[1]*c),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+        if(!best||(x1-x0)*(y1-y0)<best.a)best={a:(x1-x0)*(y1-y0),th,x0,x1,y0,y1}}
+      let pa=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];pa+=p[0]*q[1]-q[0]*p[1]}pa=Math.abs(pa)/2;
+      if(pa/best.a>0.85){const c=Math.cos(best.th),s=Math.sin(best.th);poly=[[best.x0,best.y0],[best.x1,best.y0],[best.x1,best.y1],[best.x0,best.y1]].map(([x,y])=>[x*c-y*s,x*s+y*c])}
+      const pts=poly.map(([x,y])=>[LAT(y+(ty-1)*256),LNG(x+(tx-1)*256)]);
       m.roofs.push({pts,dim:true,auto:true});changed();showInfo(m.roofs.length-1);
-    }finally{busy=false}
+    }catch(e){toast('แยกหลังคาไม่สำเร็จ – กด 🏠 วาดเอง')}finally{busy=false}
   }
   function showInfo(i){
     const r=m.roofs[i];if(!r)return;
