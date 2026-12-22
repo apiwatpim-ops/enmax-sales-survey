@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a9b4b">
+<title>ENMAX Sales Site Survey – งานติดตั้งบ้าน</title>
+<style>
+:root{--g:#0a9b4b;--gd:#067a3a;--gl:#e8f6ee;--bd:#d6dbe0;--tx:#1b2430;--mu:#6b7684;--bg:#f3f5f7;--rd:#d93a3a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Leelawadee UI","Noto Sans Thai","Sarabun",Tahoma,sans-serif;color:var(--tx);background:var(--bg);font-size:16px;line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:17px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .sub{font-size:12px;opacity:.9}
+.ib{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:15px}
+.bar{height:4px;background:rgba(255,255,255,.3)}.bar i{display:block;height:100%;background:#fff;transition:width .3s}
+main{max-width:860px;margin:0 auto;padding:14px 12px 120px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--gd);display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fld{grid-column:1/-1}.fld.half{grid-column:span 1}
+@media(max-width:480px){.fld.half.sm{grid-column:1/-1}}
+.lb{display:block;font-size:13px;color:var(--mu);margin-bottom:4px;font-weight:600}
+.hint{font-size:12px;color:var(--mu);margin:-2px 0 6px}
+.note{background:#fff7e0;border:1px solid #f0d98a;color:#7a5b00;border-radius:10px;padding:8px 10px;font-size:13px}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],textarea{width:100%;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:#fff;outline:none}
+input:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(10,155,75,.15)}
+textarea{min-height:70px;resize:vertical}
+.ug{position:relative}.ug input{padding-right:52px}.ug span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:13px;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+.chip.ck::before{content:"☐ "}.chip.ck.on::before{content:"☑ "}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.th{position:relative;width:calc(50% - 4px);aspect-ratio:4/3;border-radius:10px;overflow:hidden;border:1px solid var(--bd);background:#000}
+@media(min-width:620px){.th{width:calc(33.33% - 6px)}}
+.th img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.th b{position:absolute;top:6px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;text-align:center;line-height:36px;cursor:pointer;font-weight:400;font-size:17px;z-index:2}
+#dlg{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+#dlg[hidden]{display:none}
+.dbox{background:#fff;border-radius:14px;padding:16px;max-width:360px;width:100%}.dbox p{margin:0 0 12px}.dbox input{margin-bottom:12px}
+.th .e{left:6px}.th .x{right:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--g);color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600}
+.btn.alt{background:#fff;color:var(--gd);border:1px solid var(--g)}
+.btn.gr{background:#eef1f4;color:var(--tx)}.btn.red{background:var(--rd)}
+canvas.sig{width:100%;height:130px;border:1px dashed #9aa5b1;border-radius:10px;background:#fff;touch-action:none;display:block}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 2px 7px;font-size:11px;color:var(--mu);cursor:pointer;position:relative}
+nav.tabs button .i{display:block;font-size:20px;line-height:1.2}
+nav.tabs button.on{color:var(--g);font-weight:700}
+nav.tabs button.on::before{content:"";position:absolute;top:0;left:20%;right:20%;height:3px;background:var(--g);border-radius:0 0 3px 3px}
+nav.tabs button.done .i::after{content:"✓";font-size:10px;color:#fff;background:var(--g);border-radius:50%;width:14px;height:14px;line-height:14px;display:inline-block;position:absolute;margin-left:-4px;margin-top:-2px}
+.pager{display:flex;gap:10px;margin-top:6px}.pager .btn{flex:1;justify-content:center}
+.item{display:flex;gap:10px;align-items:center}
+.item .m{flex:1;min-width:0}.item .m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m small{color:var(--mu)}
+.pill{font-size:12px;background:var(--gl);color:var(--gd);border-radius:999px;padding:2px 8px;font-weight:700}
+.empty{text-align:center;color:var(--mu);padding:36px 10px}
+#ann,#viewer{position:fixed;inset:0;z-index:100;background:#111;display:flex;flex-direction:column}
+#ann[hidden],#viewer[hidden]{display:none}
+.annbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#1f2933;align-items:center}
+.annbar .btn{padding:7px 11px;font-size:14px}
+.annbar .btn.on{outline:3px solid #fff}
+.annbar .sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.annbar .sw.on{border-color:#fff}
+.annwrap{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:8px}
+#annc{max-width:100%;max-height:100%;background:#fff;touch-action:none;cursor:crosshair}
+#viewer img{flex:1;min-height:0;object-fit:contain;width:100%}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#222;color:#fff;padding:7px 14px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;z-index:50;pointer-events:none}
+.toast.on{opacity:.92}
+#map{height:min(62vh,440px);border-radius:10px;border:1px solid var(--bd);position:relative;z-index:0;background:#dfe5ea}
+.maptb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}
+.maptb button{border:1px solid var(--bd);background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:14px}
+.maptb button.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.mset label{font-size:12px;color:var(--mu);display:flex;align-items:center;gap:3px}
+.mset input{width:64px;padding:5px 6px;border:1px solid var(--bd);border-radius:6px}
+.mtip{background:rgba(255,255,255,.85);border:0;box-shadow:none;font-weight:700;color:#92400e}
+/* ---------- report ---------- */
+#report{background:#fff;max-width:210mm;margin:0 auto;padding:10mm;color:#000;font-size:12.5px}
+.rp-h{display:flex;border:1px solid #000;margin-bottom:6px}
+.rp-h>div{padding:6px 10px}
+.rp-logo{font-weight:900;font-size:26px;color:var(--g);letter-spacing:2px;border-right:1px solid #000;line-height:1}
+.rp-logo small{display:block;font-size:8px;color:#333;letter-spacing:0;font-weight:400;margin-top:3px}
+.rp-t{flex:1;text-align:center;border-right:1px solid #000}
+.rp-sec{margin-bottom:6px;break-inside:avoid}
+.rp-sec h3{margin:0;background:#d9d9d9;border:1px solid #000;padding:3px 8px;font-size:13px}
+.rp-kv{display:grid;grid-template-columns:1fr 1fr;border:1px solid #000;border-top:0}
+.rp-kv div{padding:3px 8px;border-top:1px solid #ddd}.rp-kv div:nth-child(-n+2){border-top:0}
+.rp-kv div.w{grid-column:1/-1}
+.rp-kv span{color:#555}
+.rp-ph{border:1px solid #000;border-top:0;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rp-ph.one{grid-template-columns:1fr}
+.rp-ph figure{margin:0;break-inside:avoid}
+.rp-ph figcaption{font-size:11px;color:#333;margin-bottom:2px}
+.rp-ph img{width:100%;max-height:105mm;object-fit:contain;border:1px solid #bbb;display:block}
+.rp-sig{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid #000;border-top:0}
+.rp-sig div{padding:6px;text-align:center;border-left:1px solid #000;border-top:1px solid #000;break-inside:avoid}
+.rp-sig div:nth-child(3n+1){border-left:0}.rp-sig div:nth-child(-n+3){border-top:0}
+.rp-sig img{height:50px;max-width:100%}
+.rp-ft{display:flex;justify-content:space-between;font-size:10px;color:#444;border-top:1px solid #999;margin-top:8px;padding-top:3px}
+@media print{
+ @page{size:A4;margin:8mm}
+ body{background:#fff}.noprint{display:none!important}
+ #report{padding:0;max-width:none}main{padding:0;max-width:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ann" hidden>
+  <div class="annbar">
+    <button class="btn" id="t-pen">✏️ ปากกา</button>
+    <button class="btn gr" id="t-text">🔤 ข้อความ/ระยะ</button>
+    <span id="sws"></span>
+    <button class="btn gr" id="a-size">ขนาด: กลาง</button>
+    <button class="btn gr" id="a-undo">↩ ย้อน</button>
+    <button class="btn gr" id="a-clear">ล้างทั้งหมด</button>
+  </div>
+  <div class="annwrap"><canvas id="annc"></canvas></div>
+  <div class="annbar"><button class="btn red" id="a-cancel">ยกเลิก</button><button class="btn" id="a-save" style="margin-left:auto">✓ บันทึกรูป</button></div>
+</div>
+<div id="viewer" hidden><div class="annbar"><button class="btn gr" id="v-close">✕ ปิด</button></div><img alt=""></div>
+<div id="dlg" hidden></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   แบบฟอร์มรวม  SL-F033-V00 (เซอร์เวย์ลูกค้า งานติดตั้งบ้าน)
+              + SV-F039-V01 (แบบฟอร์มเซอร์เวย์ลูกค้า งานติดตั้งบ้าน)
+   ============================================================ */
+const DOC_NO="SV-F039-V01 (รวม SL-F033-V00)";
+const ROOF=['ซีแพคลอนคู่','ซีแพคแผ่นเรียบ','เมทัลชีท','ดาดฟ้า','อื่นๆ'];
+const roofFixOpts=d=>({'ซีแพคลอนคู่':['เจาะ','คลิปล็อค'],'ซีแพคแผ่นเรียบ':['เจาะ','คลิปล็อค'],'เมทัลชีท':['เจาะ','คลิปล็อค'],'ดาดฟ้า':['เจาะ','ทับโดยลูกปูน']}[d.roofType]||[]);
+const today=()=>new Date().toISOString().slice(0,10);
+
+const STEPS=[
+{id:'g',title:'ข้อมูลทั่วไป',icon:'📋',sections:[
+ {t:'1 · ข้อมูลลูกค้า',f:[
+  {k:'project',l:'ชื่อโครงการ / ชื่อลูกค้า',type:'text'},
+  {k:'tel',l:'เบอร์โทรติดต่อ',type:'tel',half:1,sm:1},
+  {k:'email',l:'EMAIL ที่ใช้ลงทะเบียน',type:'email',half:1,sm:1}]},
+ {t:'2 · ที่อยู่ / สถานที่ติดตั้ง',f:[
+  {k:'address',l:'ที่อยู่ / สถานที่ติดตั้ง',type:'textarea'},
+  {type:'mapsearch'}]},
+ {t:'3 · แผนที่ วาดหลังคา และวางแผง',f:[
+  {k:'map',type:'map',hint:'ซูมเข้าไปที่หลังคา → กด 🏠 วาดหลังคา แตะมุมหลังคาทีละจุดแล้วกด ✔ ปิดหลังคา ระบบคำนวณพื้นที่ให้ · กด ▦ วางแผง แล้วแตะบนหลังคาเพื่อวางแผงทีละแผง'}]},
+]},
+{id:'e',title:'หลังคา/อุปกรณ์',icon:'🔋',sections:[
+ {t:'ประเภทหลังคาและข้อมูลอาคาร',f:[
+  {k:'roofType',l:'ประเภทหลังคา',type:'radio',opts:ROOF},
+  {k:'roofFix',l:'รูปแบบการยึด',type:'radio',opts:roofFixOpts,if:d=>roofFixOpts(d).length>0},
+  {k:'roofOther',l:'ระบุประเภทหลังคา',type:'text',if:d=>d.roofType==='อื่นๆ'},
+  {type:'diagram'},
+  {k:'dimA',l:'A (ความสูงรวม)',type:'number',u:'ม.',half:1},
+  {k:'dimB',l:'B (ความกว้างอาคาร)',type:'number',u:'ม.',half:1},
+  {k:'dimC',l:'C (ความสูงชายคา)',type:'number',u:'ม.',half:1},
+  {k:'roofArea',l:'ขนาดหลังคา',type:'number',u:'ตร.ม.',half:1},
+  {k:'lon',l:'ขนาดลอนหลังคา',type:'text'},
+  {k:'leak',l:'รอยรั่วและโอกาสเกิดการรั่ว (ระบุตำแหน่งที่รูปภาพ)',type:'number',u:'จุด'}]},
+ {t:'ส่วนที่ 2 · แผงโซล่าเซลล์',f:[
+  {k:'pvSpec',l:'ยี่ห้อ / รุ่น / ขนาด (เช่น Jinko Tiger Neo 585W)',type:'text'},
+  {k:'pvQty',l:'จำนวนแผง',type:'number',u:'แผง',half:1}]},
+ {t:'ส่วนที่ 2 · อินเวอร์เตอร์',f:[
+  {k:'invSpec',l:'ยี่ห้อ / รุ่น / ขนาด (เช่น Huawei SUN2000-5KTL)',type:'text'},
+  {k:'invQty',l:'จำนวน',type:'number',u:'เครื่อง',half:1}]},
+ {t:'ส่วนที่ 3 · อุปกรณ์เสริมระบบโซล่าร์',f:[
+  {k:'accs',l:'เลือกอุปกรณ์เสริม',type:'checks',opts:['Battery','Optimizer','Charger (EV)','Smart Guard','ตู้ BACK UP']},
+  {k:'backupLoad',l:'LOAD ที่จะใช้ในการ BACK UP',type:'textarea',if:d=>(d.accs||[]).includes('ตู้ BACK UP')},
+  {k:'ground',l:'ระบบ Ground ลูกค้า',type:'radio',opts:['มี','ไม่มี']}]},
+ {t:'ส่วนที่ 4 · ระบบ Internet ลูกค้า',f:[
+  {k:'wifiUser',l:'User WIFI',type:'text',half:1,sm:1},
+  {k:'wifiPass',l:'Password WIFI',type:'text',half:1,sm:1},
+  {k:'wifiSig',l:'จุดติดตั้ง Inverter',type:'radio',opts:['พบสัญญาณ WIFI','ไม่พบสัญญาณ WIFI']},
+  {type:'note',text:'⚠ แจ้งลูกค้าติดตั้ง Router ใหม่พร้อมใช้ SIM รายปี',if:d=>d.wifiSig==='ไม่พบสัญญาณ WIFI'}]},
+ {t:'ส่วนที่ 5 · พื้นที่บริการ / ข้อมูลบิลค่าไฟ',f:[
+  {k:'area',l:'พื้นที่บริการ',type:'radio',opts:['MEA','PEA','Other']},
+  {k:'areaOther',l:'ระบุ (Other)',type:'text',if:d=>d.area==='Other'},
+  {k:'billType',l:'ประเภทบิลค่าไฟ',type:'text'},
+  {k:'rights',l:'ลูกค้ายื่นใช้สิทธิ์',type:'checks',opts:['ขนานไฟ','ลดหย่อนภาษี']}]}
+]},
+{id:'b',title:'อาคาร/ระยะ',icon:'📐',sections:[
+ {t:'ระยะทางสาย',f:[
+  {k:'dcDist',l:'ระยะทางสาย DC',type:'number',u:'ม.'},
+  {k:'acS',l:'สาย AC (Inverter to S-MDB)',type:'number',u:'ม.',half:1,sm:1},
+  {k:'acC',l:'สาย AC (Inverter to C-MDB)',type:'number',u:'ม.',half:1,sm:1}]},
+ {t:'ห้องอินเวอร์เตอร์',f:[
+  {k:'roomW',l:'กว้าง',type:'number',u:'ม.',half:1},
+  {k:'roomL',l:'ยาว',type:'number',u:'ม.',half:1},
+  {k:'roomH',l:'สูง',type:'number',u:'ม.',half:1}]}
+]},
+{id:'r',title:'รูปหลังคา',icon:'🏠',sections:[
+ {t:'แบบ Layout หลังคาลูกค้า',f:[
+  {k:'layoutPics',l:'แบบ Layout หลังคาลูกค้า',type:'photo',max:3,sketch:1,hint:'สเก็ตช์เปล่าหรือเขียนทับรูปถ่ายก็ได้'}]},
+ {t:'ตำแหน่งรางไฟฟ้า / ท่อไฟฟ้า จากบนหลังคา',f:[
+  {k:'routePics',l:'ตำแหน่งติดตั้งรางไฟฟ้า หรือท่อไฟฟ้า จากบนหลังคา',type:'photo',max:4,sketch:1,hint:'หมายเหตุ: กำหนดแนวทางเดินรางหรือท่อพร้อมระยะให้ชัดเจน'}]},
+ {t:'รูปตำแหน่งท่อไฟฟ้าจากบนหลังคา (มุมกว้าง)',f:[
+  {k:'sideA',l:'A. ด้านหน้าอาคาร',type:'photo',max:1,half:1,sm:1},
+  {k:'sideB',l:'B. ด้านหลังอาคาร',type:'photo',max:1,half:1,sm:1},
+  {k:'sideC',l:'C. ด้านซ้ายอาคาร',type:'photo',max:1,half:1,sm:1},
+  {k:'sideD',l:'D. ด้านขวาอาคาร',type:'photo',max:1,half:1,sm:1}]}
+]},
+{id:'c',title:'ห้อง/ตู้ไฟ',icon:'⚡',sections:[
+ {t:'ตำแหน่งติดตั้ง Inverter, S-MDB, C-MDB, ตู้ไฟลูกค้า / CB Solar และ Main MCB / RCBO',f:[
+  {k:'invPos',l:'รูปมุมกว้างตำแหน่งติดตั้ง',type:'photo',max:6,sketch:1,hint:'ถ่ายรูปให้ชัดเจนโดยใช้มุมกว้าง · กำหนดแนวทางเดินรางหรือท่อพร้อมระยะให้ชัดเจน'},
+  {k:'cabA',l:'A. อุปกรณ์ภายในตู้ลูกค้า',type:'photo',max:2},
+  {k:'cabB',l:'B. ตำแหน่งติดตั้ง MCB หรือ S-DB (กรณีไม่มีพื้นที่ติด MCB Solar ในตู้ลูกค้า)',type:'photo',max:2,hint:'ตรวจสอบพื้นที่ติด CB Solar หรือตำแหน่งที่ต้องติดตู้ S-DB ถ้าไม่มีช่อง Spare ในตู้ลูกค้า'},
+  {k:'mcbPic',l:'รูป Main MCB, RCBO',type:'photo',max:2},
+  {k:'mainDev',l:'ชนิดเบรกเกอร์เมน',type:'checks',opts:['MAIN MCB','MAIN RCBO']},
+  {k:'mcbSize',l:'MAIN MCB ลูกค้าขนาด',type:'text',u:'A',if:d=>(d.mainDev||[]).includes('MAIN MCB')},
+  {k:'rcboSize',l:'MAIN RCBO ลูกค้าขนาด',type:'text',u:'A',if:d=>(d.mainDev||[]).includes('MAIN RCBO')}]},
+ {t:'มิเตอร์ลูกค้า',f:[
+  {k:'meterPic',l:'รูปหน้ามิเตอร์ลูกค้า',type:'photo',max:2},
+  {k:'meterType',l:'ประเภทมิเตอร์',type:'radio',opts:['มิเตอร์ปกติ (Normal Meter)','มิเตอร์ TOU (Time of Use Rate)']},
+  {k:'meterSize',l:'ขนาดมิเตอร์',type:'text'}]}
+]},
+{id:'s',title:'สรุป/เซ็น',icon:'✍️',sections:[
+ {t:'ข้อมูลเพิ่มเติม หรือความต้องการลูกค้าเพิ่มเติม',f:[
+  {k:'req1',l:'1.',type:'text'},{k:'req2',l:'2.',type:'text'},{k:'req3',l:'3.',type:'text'},{k:'req4',l:'4.',type:'text'}]},
+ {t:'การยืนยันของลูกค้า',f:[
+  {k:'confirm',l:'ลูกค้า',type:'radio',opts:['ยืนยันการติดตั้ง','ทบทวนการเสนอขาย']}]},
+ {t:'ลายเซ็น',f:[
+  {k:'sigProp',l:'ผู้เสนอ',type:'sig'},
+  {k:'sigSale',l:'Talesale / Sale',type:'sig'},
+  {k:'sigCust',l:'ลูกค้า',type:'sig'},
+  {k:'sigHead',l:'หัวหน้าแผนกบริการและติดตั้งงานบ้าน',type:'sig'},
+  {k:'sigMgr',l:'ผู้จัดการฝ่ายบริการ',type:'sig'}]}
+]}
+];
+
+/* เลขหัวข้อเรียง 1,2,3,... ต่อเนื่องทั้งฟอร์ม (ตัดเลขเก่าออกก่อน) */
+let secNo=0;
+STEPS.forEach(S=>S.sections.forEach(x=>{x.t=`${++secNo}. ${x.t.replace(/^(ส่วนที่\s*)?\d+\s*[·.]\s*/,'')}`}));
+
+/* ---------------- utils ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function dlg(msg,o={}){return new Promise(res=>{
+  const d=$('#dlg');d.innerHTML=`<div class="dbox"><p>${esc(msg)}</p>${o.input?'<input type="text" id="dlgi">':''}<div class="btns" style="justify-content:flex-end"><button class="btn gr" id="dn">ยกเลิก</button><button class="btn${o.input?'':' red'}" id="dy">${o.input?'ตกลง':'ยืนยัน'}</button></div></div>`;
+  d.hidden=false;const done=v=>{d.hidden=true;d.innerHTML='';res(v)};
+  $('#dn').onclick=()=>done(o.input?null:false);$('#dy').onclick=()=>done(o.input?$('#dlgi').value:true);
+  if(o.input)$('#dlgi').focus()})}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600)}
+
+/* ---------------- IndexedDB ---------------- */
+const MEM=new Map();let memMode=false;
+const DB=new Promise(res=>{
+  try{const r=indexedDB.open('enmax-home-survey',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>{memMode=true;res(null)}}
+  catch{memMode=true;res(null)}
+});
+const tx=async(mode,fn)=>{const db=await DB;return new Promise((res,rej)=>{const t=db.transaction('s',mode);const q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const dbAll=async()=>(await DB)?tx('readonly',s=>s.getAll()):[...MEM.values()];
+const dbPut=async o=>(await DB)?tx('readwrite',s=>s.put(o)):void MEM.set(o.id,o);
+const dbDel=async id=>(await DB)?tx('readwrite',s=>s.delete(id)):void MEM.delete(id);
+DB.then(db=>{if(!db)setTimeout(()=>toast('⚠ บันทึกในเครื่องไม่ได้ ข้อมูลจะหายเมื่อปิดหน้า – ส่งออก JSON ไว้'),500)});
+
+/* ---------------- state ---------------- */
+let cur=null,view='home',step=0,list=[];
+let saveT;
+function touch(){cur.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{await dbPut(cur);toast('บันทึกแล้ว ✓')},450);updateProgress()}
+function fieldsOf(d){return STEPS.flatMap(s=>s.sections.flatMap(x=>x.f)).filter(f=>f.k&&!f.opt&&(!f.if||f.if(d)))}
+const isFilled=(f,d)=>{const v=d[f.k];if(f.type==='map')return !!(v&&(v.roofs.length||v.panels.length));return Array.isArray(v)?v.length>0:!!v};
+function pct(d,fs=fieldsOf(d)){return fs.length?Math.round(fs.filter(f=>isFilled(f,d)).length/fs.length*100):0}
+function stepPct(i,d){return pct(d,STEPS[i].sections.flatMap(x=>x.f).filter(f=>f.k&&!f.opt&&(!f.if||f.if(d))))}
+function updateProgress(){const b=$('.bar i');if(b)b.style.width=pct(cur.d)+'%'}
+
+/* ---------------- field renderers ---------------- */
+function diagram(){return `<div class="fld" style="text-align:center"><svg viewBox="0 0 220 150" width="230" style="max-width:100%" fill="none" stroke="#1f4e9e" stroke-width="1.6">
+<polygon points="40,60 140,18 140,60"/><rect x="62" y="60" width="78" height="62"/>
+<path d="M148 18h6v104h-6M54 60h-6v62h6M62 130v6h78v-6" stroke="#555" stroke-width="1.2"/>
+<g fill="#1f4e9e" stroke="none" font-size="13" font-weight="700"><text x="160" y="74">A</text><text x="30" y="96">C</text><text x="97" y="148">B</text></g></svg></div>`}
+
+function fieldHTML(f,d){
+  if(f.if&&!f.if(d))return '';
+  const cls='fld'+(f.half?' half':'')+(f.sm?' sm':'');
+  const v=d[f.k];
+  const L=f.l?`<label class="lb">${esc(f.l)}</label>`:'';
+  const H=f.hint?`<div class="hint">${esc(f.hint)}</div>`:'';
+  switch(f.type){
+    case 'diagram':return diagram();
+    case 'map':return `<div class="fld"><div class="hint">${esc(f.hint||'')}</div><div id="mapui"></div><div id="map"></div><div id="mapst" class="note" style="margin-top:6px;background:var(--gl);border-color:#b9e3c9;color:var(--gd)"></div></div>`;
+    case 'mapsearch':return `<div class="fld"><div class="btns"><button type="button" class="btn alt" data-act="geo">🔍 ค้นหาที่อยู่บนแผนที่</button><button type="button" class="btn alt" data-act="locate">📍 ใช้ตำแหน่งปัจจุบัน</button></div><div class="hint" style="margin-top:6px">หรือวางพิกัด (เช่น 13.7563, 100.5018) / ลิงก์ Google Maps ลงในช่องที่อยู่ แล้วกดค้นหา · ที่อยู่จะถูกส่งไปค้นหาเมื่อกดปุ่มเท่านั้น</div></div>`;
+    case 'note':return `<div class="fld note">${esc(f.text)}</div>`;
+    case 'radio':return `<div class="${cls}">${L}<div class="chips">${(typeof f.opts==='function'?f.opts(d):f.opts).map(o=>`<button type="button" class="chip${v===o?' on':''}" data-act="radio" data-k="${f.k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
+    case 'checks':{const a=v||[];return `<div class="${cls}">${L}<div class="chips">${f.opts.map(o=>`<button type="button" class="chip ck${a.includes(o)?' on':''}" data-act="check" data-k="${f.k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`}
+    case 'textarea':return `<div class="${cls}">${L}<textarea data-k="${f.k}">${esc(v)}</textarea></div>`;
+    case 'photo':{
+      const a=v||[],max=f.max||8,full=a.length>=max;
+      return `<div class="${cls}">${L}${H}<div class="thumbs">${a.map((p,i)=>`<div class="th"><img src="${p.src}" data-act="view" data-k="${f.k}" data-i="${i}" alt=""><b class="e" data-act="edit" data-k="${f.k}" data-i="${i}" title="วาด/เขียนบนรูป">✎</b><b class="x" data-act="del" data-k="${f.k}" data-i="${i}" title="ลบ">✕</b></div>`).join('')}</div>
+      ${full?`<div class="hint">ครบ ${max} รูปแล้ว</div>`:`<div class="btns">
+        <label class="btn">📷 ถ่ายรูป<input type="file" accept="image/*" capture="environment" hidden data-pick="${f.k}"></label>
+        <label class="btn alt">🖼 เลือกรูป<input type="file" accept="image/*" ${max>1?'multiple':''} hidden data-pick="${f.k}"></label>
+        ${f.sketch?`<button type="button" class="btn gr" data-act="sketch" data-k="${f.k}">✏️ สเก็ตช์เปล่า</button>`:''}</div>`}</div>`}
+    case 'sig':return `<div class="${cls}"><label class="lb">${esc(f.l)}</label>
+      <input type="text" placeholder="ชื่อ-สกุล" data-k="${f.k}N" value="${esc(d[f.k+'N'])}" style="margin-bottom:6px">
+      <canvas class="sig" width="700" height="260" data-k="${f.k}"></canvas>
+      <div style="text-align:right;margin-top:4px"><button type="button" class="btn gr" style="padding:4px 10px;font-size:13px" data-act="sigclear" data-k="${f.k}">ล้างลายเซ็น</button></div></div>`;
+    default:
+      return `<div class="${cls}">${L}${H}<div class="${f.u?'ug':''}"><input type="${f.type}" ${f.type==='number'?'inputmode="decimal" step="any"':''} data-k="${f.k}" value="${esc(v)}">${f.u?`<span>${esc(f.u)}</span>`:''}</div></div>`;
+  }
+}
+
+/* ---------------- screens ---------------- */
+function render(keepScroll){
+  const y=scrollY;
+  if(view==='home')renderHome();else if(view==='form')renderForm();else renderReport();
+  if(keepScroll)scrollTo(0,y);else scrollTo(0,0);
+  if(view==='form'){initSigs();initMap()}
+}
+
+async function loadList(){list=(await dbAll()).sort((a,b)=>b.updated-a.updated)}
+async function renderHome(){
+  await loadList();
+  $('#app').innerHTML=`<header class="top"><div style="flex:1"><h1>ENMAX · Sales Site Survey</h1><div class="sub">แบบฟอร์มสำรวจลูกค้า งานติดตั้งบ้าน</div></div></header>
+  <main>
+   <div class="btns" style="margin-bottom:14px"><button class="btn" data-act="new">＋ สำรวจงานใหม่</button>
+   <label class="btn alt">⇪ นำเข้าไฟล์ (.json)<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
+   ${list.length?list.map(s=>`<div class="card item"><div class="m"><b>${esc(s.d.project)||'(ยังไม่ระบุชื่อโครงการ)'}</b><small>${esc(s.d.pj)||'-'} · ${esc(s.d.date)||''} · ${esc(s.d.address||'').slice(0,40)}</small></div>
+     <span class="pill">${pct(s.d)}%</span>
+     <button class="btn" data-act="open" data-id="${s.id}">เปิด</button>
+     <button class="btn gr" data-act="export" data-id="${s.id}" title="ส่งออก JSON">⇩</button>
+     <button class="btn gr" data-act="remove" data-id="${s.id}" title="ลบ">🗑</button></div>`).join(''):`<div class="empty">ยังไม่มีงานสำรวจ<br>กด “สำรวจงานใหม่” เพื่อเริ่มกรอกฟอร์ม<br><small>ข้อมูลเก็บไว้ในเครื่องนี้ ใช้งานได้แม้ไม่มีอินเทอร์เน็ต</small></div>`}
+  </main>`;
+}
+
+function renderForm(){
+  const S=STEPS[step],d=cur.d;
+  $('#app').innerHTML=`<header class="top noprint"><button class="ib" data-act="home">‹ รายการ</button>
+   <div style="flex:1;min-width:0"><h1>${esc(d.project)||'งานสำรวจใหม่'}</h1><div class="sub">${S.icon} ${step+1}/${STEPS.length} · ${S.title}</div></div>
+   <button class="ib" data-act="report">📄 รายงาน</button></header>
+   <div class="bar noprint"><i style="width:${pct(d)}%"></i></div>
+   <main>${S.sections.map(sec=>`<section class="card"><h2>${esc(sec.t)}</h2><div class="grid">${sec.f.map(f=>fieldHTML(f,d)).join('')}</div></section>`).join('')}
+   <div class="pager">${step>0?'<button class="btn gr" data-act="prev">‹ ก่อนหน้า</button>':''}${step<STEPS.length-1?'<button class="btn" data-act="next">ถัดไป ›</button>':'<button class="btn" data-act="report">📄 ดูรายงาน / พิมพ์ PDF</button>'}</div></main>
+   <nav class="tabs">${STEPS.map((s,i)=>`<button class="${i===step?'on ':''}${stepPct(i,d)===100?'done':''}" data-act="step" data-i="${i}"><span class="i">${s.icon}</span>${s.title}</button>`).join('')}</nav>`;
+}
+
+/* ---------------- report ---------------- */
+function val(f,d){
+  const v=d[f.k];
+  if(Array.isArray(v))return v.join(', ');
+  return v?esc(v)+(f.u?' '+esc(f.u):''):'-';
+}
+function reportHTML(d){
+  let h=`<div class="rp-h"><div class="rp-logo">ENMAX<small>Experts in Solar PV Solutions</small></div>
+   <div class="rp-t"><div>Sales Site Survey</div><b style="font-size:15px">แบบฟอร์มเซอร์เวย์ลูกค้า (งานติดตั้งบ้าน)</b></div>
+   <div style="min-width:48mm">บริษัท / Company: ${esc(d.company)||'-'}<br>วันที่ / Date: ${esc(d.date)||'-'}</div></div>`;
+  for(const S of STEPS)for(const sec of S.sections){
+    const fs=sec.f.filter(f=>(!f.if||f.if(d))&&f.type!=='diagram'&&f.type!=='note');
+    const mp=fs.find(f=>f.type==='map'&&d.map&&(d.map.roofs.length||d.map.panels.length||d.map.pin));
+    if(mp){const m=d.map,st=mapStats(m);
+      h+=`<div class="rp-sec"><h3>${esc(sec.t)}</h3><div class="rp-kv">${m.pin?`<div class="w"><span>พิกัดติดตั้ง:</span> ${m.pin[0].toFixed(6)}, ${m.pin[1].toFixed(6)} (maps.google.com/?q=${m.pin[0].toFixed(6)},${m.pin[1].toFixed(6)})</div>`:''}<div><span>พื้นที่หลังคารวม:</span> ${st.area.toFixed(1)} ตร.ม. (${m.roofs.length} ผืน)</div><div><span>จำนวนแผงที่วาง:</span> ${m.panels.length} แผง (${m.pw}×${m.pl} ม.)</div></div><div class="rp-ph one"><figure>${mapSVG(m)}</figure></div></div>`}
+    const txt=fs.filter(f=>!['photo','sig','map','mapsearch'].includes(f.type)&&!(f.k==='company'||f.k==='date'));
+    const ph=fs.filter(f=>f.type==='photo'&&(d[f.k]||[]).length);
+    const sg=fs.filter(f=>f.type==='sig');
+    if(!txt.length&&!ph.length&&!sg.length)continue;
+    h+=`<div class="rp-sec"><h3>${esc(sec.t)}</h3>`;
+    if(txt.length)h+=`<div class="rp-kv">${txt.map(f=>`<div class="${f.type==='textarea'||f.k==='project'||f.k==='address'?'w':''}"><span>${esc(f.l)}:</span> ${val(f,d)}</div>`).join('')}</div>`;
+    if(ph.length){const imgs=ph.flatMap(f=>d[f.k].map(p=>`<figure><figcaption>${esc(f.l)}</figcaption><img src="${p.src}"></figure>`));
+      h+=`<div class="rp-ph${imgs.length===1?' one':''}">${imgs.join('')}</div>`}
+    if(sg.length)h+=`<div class="rp-sig">${sg.map(f=>`<div>${d[f.k]?`<img src="${d[f.k]}">`:'<div style="height:50px;border:0"></div>'}<br>(${esc(d[f.k+'N'])||'..............................'})<br><b>${esc(f.l)}</b></div>`).join('')}</div>`;
+    h+=`</div>`;
+  }
+  return h+`<div class="rp-ft"><span>Doc No. / รหัสเอกสาร: ${DOC_NO}</span><span>พิมพ์เมื่อ ${new Date().toLocaleString('th-TH')}</span></div>`;
+}
+function renderReport(){
+  $('#app').innerHTML=`<header class="top noprint"><button class="ib" data-act="form">‹ กลับแก้ไข</button><div style="flex:1"><h1>รายงานสำรวจ</h1></div><button class="ib" data-act="print">🖨 พิมพ์ / PDF</button></header>
+  <main><div class="hint noprint" style="margin-bottom:8px">กด “พิมพ์ / PDF” แล้วเลือก “บันทึกเป็น PDF” เพื่อส่งงานให้ทีม</div><div id="report" class="card">${reportHTML(cur.d)}</div></main>`;
+}
+
+/* ---------------- signatures ---------------- */
+function initSigs(){
+  document.querySelectorAll('canvas.sig').forEach(c=>{
+    const k=c.dataset.k,ctx=c.getContext('2d');
+    ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';
+    if(cur.d[k]){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,c.width,c.height);im.src=cur.d[k]}
+    let on=false;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+    c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y);ctx.stroke()};
+    c.onpointermove=e=>{if(!on)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke()};
+    c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;cur.d[k]=c.toDataURL('image/png');touch()};
+  });
+}
+
+/* ---------------- photos ---------------- */
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+async function compress(file,max=1600){
+  const u=URL.createObjectURL(file);
+  try{const im=await loadImg(u);const r=Math.min(1,max/Math.max(im.width,im.height));
+    const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+  finally{URL.revokeObjectURL(u)}
+}
+function findField(k){for(const S of STEPS)for(const s of S.sections)for(const f of s.f)if(f.k===k)return f}
+async function addPhotos(k,files){
+  const f=findField(k),max=f.max||8,a=cur.d[k]=cur.d[k]||[];
+  for(const file of files){if(a.length>=max){toast('ครบจำนวนรูปแล้ว');break}a.push({id:uid(),src:await compress(file)})}
+  touch();render(true);
+}
+
+/* ---------------- annotator ---------------- */
+const A={strokes:[],tool:'pen',color:'#e11d48',size:1,img:null,k:null,i:-1};
+const COLORS=['#e11d48','#1d4ed8','#f59e0b','#16a34a','#111111','#ffffff'];
+const SIZES=[['เล็ก',.6],['กลาง',1],['ใหญ่',1.8]];
+$('#sws').innerHTML=COLORS.map(c=>`<span class="sw${c===A.color?' on':''}" data-c="${c}" style="background:${c}"></span>`).join('');
+async function openAnn(k,i,blank){
+  A.k=k;A.i=i;A.strokes=[];
+  if(blank){A.img=null;A.w=1400;A.h=1000}
+  else{A.img=await loadImg(cur.d[k][i].src);A.w=A.img.naturalWidth;A.h=A.img.naturalHeight}
+  const c=$('#annc');c.width=A.w;c.height=A.h;$('#ann').hidden=false;redraw();
+}
+function redraw(){
+  const c=$('#annc'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  if(A.img)x.drawImage(A.img,0,0);
+  else{x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#e5e9ee';x.lineWidth=1;
+    for(let p=0;p<c.width;p+=50){x.beginPath();x.moveTo(p,0);x.lineTo(p,c.height);x.stroke()}
+    for(let p=0;p<c.height;p+=50){x.beginPath();x.moveTo(0,p);x.lineTo(c.width,p);x.stroke()}}
+  x.lineCap=x.lineJoin='round';
+  for(const s of A.strokes){
+    if(s.t==='p'){x.strokeStyle=s.c;x.lineWidth=s.w;x.beginPath();s.pts.forEach(([a,b],n)=>n?x.lineTo(a,b):x.moveTo(a,b));if(s.pts.length===1)x.lineTo(s.pts[0][0]+.1,s.pts[0][1]);x.stroke()}
+    else{x.font=`bold ${s.w*5}px "Leelawadee UI",Tahoma,sans-serif`;x.textBaseline='middle';x.lineWidth=s.w*1.3;x.strokeStyle=s.c==='#ffffff'?'#000':'#fff';x.strokeText(s.s,s.x,s.y);x.fillStyle=s.c;x.fillText(s.s,s.x,s.y)}
+  }
+}
+(function(){
+  const c=$('#annc');let drawing=null;
+  const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  const unit=()=>Math.max(c.width,c.height)/320*SIZES[A.size][1]*1.0;
+  c.onpointerdown=async e=>{
+    const[x,y]=pt(e);
+    if(A.tool==='text'){const s=await dlg('พิมพ์ข้อความ / ระยะ (เช่น 12.5 ม.)',{input:true});if(s){A.strokes.push({t:'t',c:A.color,w:unit()*2.2,x,y,s});redraw()}return}
+    c.setPointerCapture(e.pointerId);drawing={t:'p',c:A.color,w:unit(),pts:[[x,y]]};A.strokes.push(drawing);redraw();
+  };
+  c.onpointermove=e=>{if(!drawing)return;drawing.pts.push(pt(e));redraw()};
+  c.onpointerup=c.onpointercancel=()=>{drawing=null};
+  $('#t-pen').onclick=()=>{A.tool='pen';$('#t-pen').classList.remove('gr');$('#t-text').classList.add('gr')};
+  $('#t-text').onclick=()=>{A.tool='text';$('#t-text').classList.remove('gr');$('#t-pen').classList.add('gr')};
+  $('#sws').onclick=e=>{const s=e.target.closest('.sw');if(!s)return;A.color=s.dataset.c;document.querySelectorAll('#sws .sw').forEach(n=>n.classList.toggle('on',n===s))};
+  $('#a-size').onclick=e=>{A.size=(A.size+1)%3;e.target.textContent='ขนาด: '+SIZES[A.size][0]};
+  $('#a-undo').onclick=()=>{A.strokes.pop();redraw()};
+  $('#a-clear').onclick=async()=>{if(!A.strokes.length||await dlg('ล้างเส้นที่วาดทั้งหมด?')){A.strokes=[];redraw()}};
+  $('#a-cancel').onclick=()=>{$('#ann').hidden=true};
+  $('#a-save').onclick=()=>{
+    const src=c.toDataURL('image/jpeg',.88),a=cur.d[A.k]=cur.d[A.k]||[];
+    if(A.i>=0)a[A.i].src=src;else a.push({id:uid(),src});
+    $('#ann').hidden=true;touch();render(true);
+  };
+  $('#v-close').onclick=()=>{$('#viewer').hidden=true};
+})();
+
+/* ---------------- map (Leaflet + ดาวเทียม Esri) ---------------- */
+let MAP=null,MAPCTL=null;
+function loadLeaflet(){
+  if(window.L)return Promise.resolve();
+  if(loadLeaflet.p)return loadLeaflet.p;
+  return loadLeaflet.p=new Promise((res,rej)=>{
+    const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);
+    const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload=res;s.onerror=()=>{loadLeaflet.p=null;rej()};document.head.appendChild(s);
+  });
+}
+loadLeaflet().catch(()=>{});
+const M=()=>cur.d.map||(cur.d.map={roofs:[],panels:[],pw:1.134,pl:2.278,rot:0,slope:0,pin:null,c:null,z:null});
+function proj(lat0){const kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;return{f:(p,o)=>[(p[1]-o[1])*kx,(p[0]-o[0])*ky],b:(xy,o)=>[o[0]+xy[1]/ky,o[1]+xy[0]/kx]}}
+function areaPlan(pts){const o=pts[0],P=proj(o[0]),q=pts.map(p=>P.f(p,o));let a=0;for(let i=0;i<q.length;i++){const j=q[i],k=q[(i+1)%q.length];a+=j[0]*k[1]-k[0]*j[1]}return Math.abs(a)/2}
+function panelPts(c,w,l,rot){const P=proj(c[0]),r=rot*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);return[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]].map(([x,y])=>P.b([x*cs+y*sn,-x*sn+y*cs],c))}
+const slopeF=m=>Math.cos((m.slope||0)*Math.PI/180);
+function mapStats(m){return{area:m.roofs.reduce((s,r)=>s+areaPlan(r.pts),0)/slopeF(m)}}
+function mapSVG(m){
+  const all=[...m.roofs.flatMap(r=>r.pts),...m.panels.flatMap(p=>panelPts(p.c,p.w,p.l,p.r))];if(!all.length)return '';
+  const o=all[0],P=proj(o[0]),xy=a=>a.map(p=>P.f(p,o));
+  const roofs=m.roofs.map(r=>xy(r.pts)),pans=m.panels.map(p=>xy(panelPts(p.c,p.w,p.l,p.r)));
+  const fl=[...roofs.flat(),...pans.flat()],xs=fl.map(a=>a[0]),ys=fl.map(a=>a[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),W=x1-x0||1,H=y1-y0||1,S=Math.max(W,H),pad=S*.08;
+  const pt=a=>`${(a[0]-x0+pad).toFixed(2)},${(y1-a[1]+pad).toFixed(2)}`;
+  const lab=roofs.map((r,i)=>{const cx=r.reduce((s,a)=>s+a[0],0)/r.length,cy=r.reduce((s,a)=>s+a[1],0)/r.length;return `<text x="${(cx-x0+pad).toFixed(2)}" y="${(y1-cy+pad).toFixed(2)}" font-size="${S/22}" text-anchor="middle" font-weight="700" fill="#7c2d12" stroke="#fff" stroke-width="${S/300}" paint-order="stroke">${(areaPlan(m.roofs[i].pts)/slopeF(m)).toFixed(1)} ตร.ม.</text>`}).join('');
+  return `<svg viewBox="0 0 ${(W+2*pad).toFixed(2)} ${(H+2*pad).toFixed(2)}" style="width:100%;max-height:105mm;border:1px solid #bbb;background:#f7f7f2">
+  ${roofs.map(r=>`<polygon points="${r.map(pt).join(' ')}" fill="#fde68a" fill-opacity=".7" stroke="#d97706" stroke-width="${S/250}"/>`).join('')}
+  ${pans.map(r=>`<polygon points="${r.map(pt).join(' ')}" fill="#2563eb" fill-opacity=".8" stroke="#fff" stroke-width="${S/600}"/>`).join('')}${lab}
+  <text x="${pad/3}" y="${pad}" font-size="${S/18}" font-weight="700" fill="#333">N ↑</text></svg>`;
+}
+async function geoSearch(){
+  const q=(cur.d.address||'').trim();if(!q)return toast('กรอกที่อยู่ก่อน');
+  const mm=q.match(/(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/);let ll;
+  if(mm)ll=[+mm[1],+mm[2]];
+  else{toast('กำลังค้นหา…');try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(j[0])ll=[+j[0].lat,+j[0].lon]}catch{}}
+  if(!ll)return toast('ไม่พบที่อยู่ – วางพิกัด/ลิงก์ Google Maps หรือเลื่อนแผนที่เอง');
+  setPin(ll);
+}
+function setPin(ll){const m=M();m.pin=ll;m.c=ll;m.z=19;if(MAPCTL)MAPCTL.goto(ll);touch();toast('ปักหมุดแล้ว ✓')}
+
+async function initMap(){
+  if(MAP){try{MAP.remove()}catch{}MAP=null;MAPCTL=null}
+  const box=$('#map');if(!box)return;
+  try{await loadLeaflet()}catch{box.innerHTML='<div class="note" style="margin:10px">โหลดแผนที่ไม่ได้ – ต้องเชื่อมต่ออินเทอร์เน็ต (ข้อมูลอื่นของฟอร์มยังกรอกได้ปกติ)</div>';return}
+  if(!document.body.contains(box))return;
+  const m=M();let mode='pan',tmp=[];
+  const map=MAP=L.map(box,{maxZoom:21}).setView(m.c||[13.75,100.52],m.z||(m.c?19:10));
+  const mk=u=>L.tileLayer(u,{maxZoom:21,maxNativeZoom:19,attribution:u.includes('arcgis')?'Imagery © Esri':'© OpenStreetMap'});
+  const layers=[mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),mk('https://tile.openstreetmap.org/{z}/{x}/{y}.png')];let li=0;layers[0].addTo(map);
+  const grp=L.layerGroup().addTo(map);
+  $('#mapui').innerHTML=`<div class="maptb" id="mt-mode"><button type="button" data-m="pan" class="on">✋ เลื่อน</button><button type="button" data-m="roof">🏠 วาดหลังคา</button><button type="button" data-m="panel">▦ วางแผง</button><button type="button" data-m="del">🗑 ลบ</button></div>
+  <div class="maptb"><button type="button" data-x="done">✔ ปิดหลังคา</button><button type="button" data-x="undo">↩ ย้อน</button><button type="button" data-x="layer">🛰/🗺 สลับแผนที่</button><button type="button" data-x="clear">ล้างทั้งหมด</button></div>
+  <div class="maptb mset"><label>แผงกว้าง<input id="mpw" type="number" step="0.001" value="${m.pw}"> ม.</label><label>ยาว<input id="mpl" type="number" step="0.001" value="${m.pl}"> ม.</label><label>หมุน<input id="mrot" type="number" step="1" value="${m.rot}">°</label><label>ลาดหลังคา<input id="mslope" type="number" step="1" min="0" max="60" value="${m.slope}">°</label><button type="button" data-x="r90">↻ 90°</button><button type="button" data-x="edge">📐 ตามขอบหลังคา</button></div>`;
+  const fmt=n=>n.toFixed(1);
+  function stats(){
+    const st=mapStats(m),n=m.panels.length,kw='';
+    $('#mapst').textContent=`หลังคา ${m.roofs.length} ผืน รวม ${fmt(st.area)} ตร.ม. · แผง ${n} แผง${kw}${mode==='roof'?` · กำลังวาด ${tmp.length} จุด`:''}`;
+  }
+  function draw(){
+    grp.clearLayers();const del=mode==='del';
+    m.roofs.forEach((r,i)=>{const pg=L.polygon(r.pts,{color:'#f59e0b',weight:2,fillOpacity:.25,interactive:del}).addTo(grp);
+      pg.bindTooltip(fmt(areaPlan(r.pts)/slopeF(m))+' ตร.ม.',{permanent:true,direction:'center',className:'mtip'});
+      if(del)pg.on('click',()=>{m.roofs.splice(i,1);changed()})});
+    m.panels.forEach((p,i)=>{const pg=L.polygon(panelPts(p.c,p.w,p.l,p.r),{color:'#fff',weight:1,fillColor:'#2563eb',fillOpacity:.7,interactive:del}).addTo(grp);
+      if(del)pg.on('click',()=>{m.panels.splice(i,1);changed()})});
+    if(tmp.length){L.polyline(tmp,{color:'#ef4444',dashArray:'5'}).addTo(grp);tmp.forEach(p=>L.circleMarker(p,{radius:5,color:'#ef4444',fillOpacity:1,interactive:false}).addTo(grp))}
+    if(m.pin)L.circleMarker(m.pin,{radius:8,color:'#fff',weight:3,fillColor:'#dc2626',fillOpacity:1,interactive:false}).addTo(grp);
+    stats();
+  }
+  function changed(){
+    const st=mapStats(m);
+    if(m.roofs.length)cur.d.roofArea=String(Math.round(st.area*10)/10);
+    if(m.panels.length)cur.d.pvQty=String(m.panels.length);
+    draw();touch();
+  }
+  function setMode(x){mode=x;if(x!=='roof')tmp=[];document.querySelectorAll('#mt-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===x));box.style.cursor=x==='pan'?'':'crosshair';draw()}
+  map.on('click',e=>{const ll=[e.latlng.lat,e.latlng.lng];
+    if(mode==='roof'){tmp.push(ll);draw()}
+    else if(mode==='panel'){m.panels.push({c:ll,w:m.pw,l:m.pl,r:m.rot});changed()}});
+  map.on('moveend',()=>{const c=map.getCenter();m.c=[c.lat,c.lng];m.z=map.getZoom()});
+  const num=(id,key)=>{$(id).onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){m[key]=v;if(key==='slope'){changed()}else touch()}}};
+  num('#mpw','pw');num('#mpl','pl');num('#mrot','rot');num('#mslope','slope');
+  $('#mapui').onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.m)return setMode(b.dataset.m);
+    switch(b.dataset.x){
+      case 'done':if(tmp.length<3)return toast('ต้องมีอย่างน้อย 3 จุด');m.roofs.push({pts:tmp});tmp=[];changed();break;
+      case 'undo':if(tmp.length){tmp.pop();draw()}else{(mode==='panel'?m.panels:m.roofs).pop();changed()}break;
+      case 'layer':map.removeLayer(layers[li]);li=1-li;layers[li].addTo(map);break;
+      case 'clear':if(await dlg('ลบหลังคาและแผงที่วาดทั้งหมด?')){m.roofs=[];m.panels=[];tmp=[];changed()}break;
+      case 'r90':m.rot=((+m.rot||0)+90)%360;$('#mrot').value=m.rot;touch();break;
+      case 'edge':{const pts=tmp.length>1?tmp:(m.roofs.length?m.roofs[m.roofs.length-1].pts:null);if(!pts)return toast('วาดหลังคาก่อน');
+        const P=proj(pts[0][0]),d=P.f(pts[1],pts[0]);m.rot=Math.round(((Math.atan2(d[0],d[1])*180/Math.PI)%180+180)%180);$('#mrot').value=m.rot;touch();toast('หมุนแผงตามขอบหลังคาแล้ว');break}
+    }
+  };
+  MAPCTL={goto(ll){map.setView(ll,19);draw()}};
+  draw();setTimeout(()=>map.invalidateSize(),200);
+}
+
+/* ---------------- events ---------------- */
+const app=$('#app');
+app.addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.k;
+  if(!k||!cur||e.target.matches('canvas'))return;
+  cur.d[k]=e.target.value;touch();
+  if(k==='project'){const h=document.querySelector('header.top h1');if(h)h.textContent=e.target.value||'งานสำรวจใหม่'}
+});
+app.addEventListener('change',e=>{
+  if(e.target.id==='imp'){importJSON(e.target.files[0]);return}
+  const k=e.target.dataset.pick;
+  if(k&&e.target.files.length){addPhotos(k,[...e.target.files]);e.target.value=''}
+});
+app.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act,k=t.dataset.k,i=+t.dataset.i;
+  switch(a){
+    case 'new':{const def=JSON.parse(LS.get('enmax-def')||'{}');
+      cur={id:uid(),updated:Date.now(),d:{company:def.company||'',checker:def.checker||'',date:today()}};await dbPut(cur);view='form';step=0;render();break}
+    case 'open':cur=list.find(s=>s.id===t.dataset.id);view='form';step=0;render();break;
+    case 'remove':if(await dlg('ลบงานสำรวจนี้ถาวร? (กู้คืนไม่ได้)')){await dbDel(t.dataset.id);render()}break;
+    case 'export':exportJSON(list.find(s=>s.id===t.dataset.id));break;
+    case 'home':clearTimeout(saveT);LS.set('enmax-def',JSON.stringify({company:cur.d.company,checker:cur.d.checker}));await dbPut(cur);view='home';render();break;
+    case 'form':view='form';render();break;
+    case 'report':clearTimeout(saveT);await dbPut(cur);view='report';render();break;
+    case 'print':window.print();break;
+    case 'step':step=i;render();break;
+    case 'next':step++;render();break;
+    case 'prev':step--;render();break;
+    case 'radio':cur.d[k]=cur.d[k]===t.dataset.v?'':t.dataset.v;
+      if(k==='roofType'&&!roofFixOpts(cur.d).includes(cur.d.roofFix))cur.d.roofFix='';
+      touch();render(true);break;
+    case 'check':{const arr=cur.d[k]=cur.d[k]||[],v=t.dataset.v,n=arr.indexOf(v);n<0?arr.push(v):arr.splice(n,1);touch();render(true);break}
+    case 'view':$('#viewer img').src=cur.d[k][i].src;$('#viewer').hidden=false;break;
+    case 'edit':openAnn(k,i,false);break;
+    case 'sketch':openAnn(k,-1,true);break;
+    case 'del':if(await dlg('ลบรูปนี้?')){cur.d[k].splice(i,1);touch();render(true)}break;
+    case 'geo':geoSearch();break;
+    case 'locate':if(!navigator.geolocation)return toast('เครื่องนี้ไม่รองรับตำแหน่ง');navigator.geolocation.getCurrentPosition(p=>setPin([p.coords.latitude,p.coords.longitude]),()=>toast('ขอตำแหน่งไม่สำเร็จ – ตรวจสอบสิทธิ์ตำแหน่ง'),{enableHighAccuracy:true,timeout:15000});break;
+    case 'sigclear':cur.d[k]='';touch();render(true);break;
+  }
+});
+
+/* ---------------- import / export ---------------- */
+function exportJSON(s){
+  const b=new Blob([JSON.stringify(s)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=`survey_${(s.d.pj||s.d.project||s.id).replace(/[^\w฀-๿-]+/g,'_')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+async function importJSON(file){
+  if(!file)return;
+  try{const o=JSON.parse(await file.text());if(!o.d)throw 0;o.id=uid();o.updated=Date.now();await dbPut(o);toast('นำเข้าแล้ว ✓');render()}
+  catch{alert('ไฟล์ไม่ถูกต้อง')}
+}
+
+render();
+</script>
+</body>
+</html>
