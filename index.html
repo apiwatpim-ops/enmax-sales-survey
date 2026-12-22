@@ -108,7 +108,12 @@ nav.tabs button.done .i::after{content:"✓";font-size:10px;color:#fff;backgroun
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><p class="ld" style="padding:24px;text-align:center;color:#555">กำลังโหลดแอป…</p></div>
+<script>
+/* ถ้าสคริปต์หลักรันไม่ได้ (เบราว์เซอร์เก่า/ถูกบล็อก) ให้แจ้งแทนหน้าว่าง */
+setTimeout(function(){var a=document.getElementById('app');if(a&&a.querySelector('.ld'))a.innerHTML='<div style="padding:24px;line-height:1.6"><b>เปิดแอปไม่สำเร็จ</b><br>ลองรีเฟรช หรือเปิดด้วย Chrome / Safari เวอร์ชันล่าสุด (ไม่ใช้แอปในตัวของ LINE/Facebook) และปิดโหมดส่วนตัว</div>'},5000);
+window.addEventListener('error',function(e){var a=document.getElementById('app');if(a&&a.querySelector('.ld'))a.innerHTML='<div style="padding:24px;line-height:1.6"><b>เปิดแอปไม่สำเร็จ</b><br>'+String(e.message).replace(/</g,'&lt;')+'<br>ลองเปิดด้วย Chrome / Safari เวอร์ชันล่าสุด</div>'});
+</script>
 <div id="ann" hidden>
   <div class="annbar">
     <button class="btn" id="t-pen">✏️ ปากกา</button>
@@ -249,8 +254,10 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 /* ---------------- IndexedDB ---------------- */
 const MEM=new Map();let memMode=false;
 const DB=new Promise(res=>{
-  try{const r=indexedDB.open('enmax-home-survey',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>{memMode=true;res(null)}}
-  catch{memMode=true;res(null)}
+  let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+  setTimeout(()=>{if(!done){memMode=true;fin(null)}},2000); /* บางเบราว์เซอร์มือถือ/แอปในตัว เปิด IndexedDB แล้วไม่ตอบ */
+  try{const r=indexedDB.open('enmax-home-survey',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>fin(r.result);r.onerror=r.onblocked=()=>{memMode=true;fin(null)}}
+  catch{memMode=true;fin(null)}
 });
 const tx=async(mode,fn)=>{const db=await DB;return new Promise((res,rej)=>{const t=db.transaction('s',mode);const q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 const dbAll=async()=>(await DB)?tx('readonly',s=>s.getAll()):[...MEM.values()];
