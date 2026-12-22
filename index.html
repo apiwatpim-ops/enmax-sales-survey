@@ -83,6 +83,9 @@ nav.tabs button.done .i::after{content:"✓";font-size:10px;color:#fff;backgroun
 .leaflet-tooltip.mtip{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;white-space:nowrap}
 .mtip.dl{font-size:12px;font-weight:600}
 .mtip.dt{font-size:12px;color:#fecaca}
+.cmp{margin-top:8px;display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.95);border-radius:24px;box-shadow:0 1px 5px rgba(0,0,0,.4);padding:2px}
+.cmp button{border:0;background:none;cursor:pointer;font-size:18px;width:28px;height:36px;color:#333;padding:0}
+.cmp .cn{width:34px}.cmp .cn svg{transition:transform .2s}
 .hd{width:22px;height:22px;margin:3px;box-sizing:border-box;border-radius:50%;background:rgba(246,173,85,.45);border:2px solid #dd6b20;cursor:grab;touch-action:none}
 .hi{width:20px;height:20px;margin:2px;border-radius:50%;background:#fff;border:2px solid #dd6b20;color:#dd6b20;font:700 15px/16px sans-serif;text-align:center;cursor:pointer}
 .sm-msg{position:absolute;left:8px;right:48px;top:8px;z-index:1000;margin:0;padding:4px 8px;background:#fffaf0;border-radius:4px;font-size:13px;pointer-events:none}
@@ -558,7 +561,7 @@ function loadLeaflet(){
   return loadLeaflet.p=new Promise((res,rej)=>{
     const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);
     const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-    s.onload=res;s.onerror=()=>{loadLeaflet.p=null;rej()};document.head.appendChild(s);
+    s.onload=()=>{const r=document.createElement('script');r.src='https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js';r.onload=r.onerror=()=>res();document.head.appendChild(r)};s.onerror=()=>{loadLeaflet.p=null;rej()};document.head.appendChild(s);
   });
 }
 loadLeaflet().catch(()=>{});
@@ -636,7 +639,8 @@ async function initMap(){
   try{await loadLeaflet()}catch{box.innerHTML='<div class="note" style="margin:10px">โหลดแผนที่ไม่ได้ – ต้องเชื่อมต่ออินเทอร์เน็ต (ข้อมูลอื่นของฟอร์มยังกรอกได้ปกติ)</div>';return}
   if(!document.body.contains(box))return;
   const m=M();let mode='pan',tmp=[],sel=null,dragging=false;
-  const map=MAP=L.map(box,{maxZoom:21}).setView(m.c||[13.75,100.52],m.z||(m.c?19:10));
+  const canRot=!!(window.L&&L.Map.prototype.setBearing);
+  const map=MAP=L.map(box,Object.assign({maxZoom:21},canRot?{rotate:true,bearing:0,touchRotate:true,rotateControl:false}:{})).setView(m.c||[13.75,100.52],m.z||(m.c?19:10));
   const mk=u=>L.tileLayer(u,{maxZoom:21,maxNativeZoom:19,attribution:u.includes('arcgis')?'Imagery © Esri':'© OpenStreetMap'});
   const layers=[mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),mk('https://tile.openstreetmap.org/{z}/{x}/{y}.png')];let li=0;layers[0].addTo(map);
   const grp=L.layerGroup().addTo(map),hg=L.layerGroup().addTo(map);
@@ -824,6 +828,16 @@ async function initMap(){
         const P=proj(pts[0][0]),d=P.f(pts[1],pts[0]);m.rot=Math.round(((Math.atan2(d[0],d[1])*180/Math.PI)%180+180)%180);$('#mrot').value=m.rot;touch();toast('หมุนแผงตามขอบหลังคาแล้ว');break}
     }
   };
+  if(canRot){const C=L.Control.extend({options:{position:'topleft'},onAdd(){
+    const d=L.DomUtil.create('div','cmp');
+    d.innerHTML='<button type="button" class="cl" title="หมุนซ้าย">↶</button><button type="button" class="cn" title="หันไปทางทิศเหนือ"><svg viewBox="0 0 24 24" width="26" height="26"><polygon points="12,2 17,13 12,11 7,13" fill="#e53935"/><polygon points="12,22 17,13 12,11 7,13" fill="#fff" stroke="#999" stroke-width=".6"/></svg></button><button type="button" class="cr" title="หมุนขวา">↷</button>';
+    L.DomEvent.disableClickPropagation(d);
+    const nd=d.querySelector('.cn svg'),upd=()=>{nd.style.transform='rotate('+(-(map.getBearing()||0))+'deg)'};
+    d.querySelector('.cl').onclick=()=>{map.setBearing((map.getBearing()||0)-15);upd()};
+    d.querySelector('.cr').onclick=()=>{map.setBearing((map.getBearing()||0)+15);upd()};
+    d.querySelector('.cn').onclick=()=>{map.setBearing(0);upd()};
+    map.on('rotate',upd);return d}});
+    new C().addTo(map)}
   MAPCTL={goto(ll){map.setView(ll,19);draw()}};
   draw();setTimeout(()=>map.invalidateSize(),200);
 }
