@@ -766,6 +766,7 @@ async function initMap(){
   function edgeLabels(pts,closed,cls){
     const n=pts.length;
     for(let i=0;i<(closed?n:n-1);i++){const a=pts[i],b=pts[(i+1)%n];
+      if(map.latLngToContainerPoint(a).distanceTo(map.latLngToContainerPoint(b))<56)continue; /* ด้านสั้นบนจอ = ซ่อนป้าย กันทับกัน */
       L.circleMarker([(a[0]+b[0])/2,(a[1]+b[1])/2],{radius:0,opacity:0,fillOpacity:0,interactive:false}).addTo(grp)
         .bindTooltip(fmt(dist(a,b))+' ม.',{permanent:true,direction:'center',className:'mtip '+cls})}
   }
@@ -775,7 +776,8 @@ async function initMap(){
     m.roofs.forEach((r,i)=>{const on=i===sel&&mode==='pan';
       const pg=L.polygon(r.pts,{color:on?'#dd6b20':'#2b6cb0',weight:3,fillColor:'#2b6cb0',fillOpacity:.15,interactive:del||mode==='pan'}).addTo(grp);
       const k=roofMetrics(r.pts);
-      pg.bindTooltip(`อาคาร ${i+1}<br>${fmt(k.act)} ตร.ม.<br>≈ ${fmt(k.a)} × ${fmt(k.b)} ม.`,{permanent:true,direction:'center',className:'mtip'});
+      const bw=Math.min(...(()=>{const q=r.pts.map(p=>map.latLngToContainerPoint(p));const xs=q.map(p=>p.x),ys=q.map(p=>p.y);return[Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)]})());
+      pg.bindTooltip(bw<70?`${fmt(k.act)} ตร.ม.`:`อาคาร ${i+1}<br>${fmt(k.act)} ตร.ม.<br>≈ ${fmt(k.a)} × ${fmt(k.b)} ม.`,{permanent:true,direction:'center',className:'mtip'});
       if(del)pg.on('click',()=>{m.roofs.splice(i,1);sel=null;changed()});
       else if(mode==='pan')pg.on('click',ev=>{L.DomEvent.stopPropagation(ev);showInfo(i)});
       edgeLabels(r.pts,true,'dl')});
@@ -801,6 +803,7 @@ async function initMap(){
     if(mode==='roof'){tmp.push(ll);draw()}
     else if(mode==='pan')autoRoof(ll);
     else if(mode==='panel'){const ri=m.roofs.findIndex(r=>inPoly(ll,r.pts));if(ri>=0)fillPanels(ri);else autoRoof(ll,true)}});
+  map.on('zoomend',()=>draw());
   map.on('moveend',()=>{const c=map.getCenter();m.c=[c.lat,c.lng];m.z=map.getZoom()});
   const num=(id,key)=>{$(id).onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){m[key]=v;if(key==='slope'){changed()}else touch()}}};
   num('#mpw','pw');num('#mpl','pl');num('#mrot','rot');num('#mslope','slope');
