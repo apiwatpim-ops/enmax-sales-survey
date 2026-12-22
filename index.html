@@ -258,7 +258,7 @@ const STEPS=[
 let secNo=0;
 STEPS.forEach(S=>S.sections.forEach(x=>{x.t=`${++secNo}. ${x.t.replace(/^(ส่วนที่\s*)?\d+\s*[·.]\s*/,'')}`;
   /* ทุกหัวข้อมีช่องใส่รูปประกอบ (หัวข้อที่มีช่องรูปอยู่แล้วไม่เพิ่มซ้ำ) */
-  if(![1,2,3,5,6].includes(secNo)&&!x.f.some(f=>f.type==='photo'))x.f.push({k:'ph'+secNo,l:'📷 รูปประกอบหัวข้อนี้',type:'photo',max:8,sketch:1})}));
+  if(![1,2,3,5,6,18,19].includes(secNo)&&!x.f.some(f=>f.type==='photo'))x.f.push({k:'ph'+secNo,l:'📷 รูปประกอบหัวข้อนี้',type:'photo',max:8,sketch:1})}));
 
 /* ---------------- utils ---------------- */
 const $=s=>document.querySelector(s);
