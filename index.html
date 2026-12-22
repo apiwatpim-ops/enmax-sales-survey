@@ -39,7 +39,7 @@ textarea{min-height:70px;resize:vertical}
 .th b{position:absolute;top:6px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;text-align:center;line-height:36px;cursor:pointer;font-weight:400;font-size:17px;z-index:2}
 #dlg{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
 #dlg[hidden]{display:none}
-.dbox{background:#fff;border-radius:14px;padding:16px;max-width:360px;width:100%}.dbox p{margin:0 0 12px}.dbox input{margin-bottom:12px}
+.dbox{background:#fff;border-radius:14px;padding:16px;max-width:360px;width:100%}.dbox p{margin:0 0 12px;white-space:pre-line}.dbox input{margin-bottom:12px}
 .th .e{left:6px}.th .x{right:6px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;gap:6px;background:var(--g);color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600}
@@ -245,9 +245,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function dlg(msg,o={}){return new Promise(res=>{
-  const d=$('#dlg');d.innerHTML=`<div class="dbox"><p>${esc(msg)}</p>${o.input?'<input type="text" id="dlgi">':''}<div class="btns" style="justify-content:flex-end"><button class="btn gr" id="dn">ยกเลิก</button><button class="btn${o.input?'':' red'}" id="dy">${o.input?'ตกลง':'ยืนยัน'}</button></div></div>`;
+  const d=$('#dlg');d.innerHTML=`<div class="dbox"><p>${esc(msg)}</p>${o.input?'<input type="text" id="dlgi">':''}<div class="btns" style="justify-content:flex-end">${o.noCancel?'':`<button class="btn gr" id="dn">${o.cancel||'ยกเลิก'}</button>`}<button class="btn${o.input||o.plain?'':' red'}" id="dy">${o.ok||(o.input?'ตกลง':'ยืนยัน')}</button></div></div>`;
   d.hidden=false;const done=v=>{d.hidden=true;d.innerHTML='';res(v)};
-  $('#dn').onclick=()=>done(o.input?null:false);$('#dy').onclick=()=>done(o.input?$('#dlgi').value:true);
+  if($('#dn'))$('#dn').onclick=()=>done(o.input?null:false);$('#dy').onclick=()=>done(o.input?$('#dlgi').value:true);
   if(o.input)$('#dlgi').focus()})}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600)}
 
@@ -577,6 +577,25 @@ async function geoSearch(){
   if(!ll)return toast('ไม่พบที่อยู่ – วางพิกัด/ลิงก์ Google Maps หรือเลื่อนแผนที่เอง');
   setPin(ll);
 }
+const LOC_HELP=`ตำแหน่ง (Location) ของเบราว์เซอร์ยังปิดอยู่ – เปิดได้ดังนี้
+• Android (Chrome): แตะไอคอนแม่กุญแจข้างช่องที่อยู่เว็บ → สิทธิ์ → ตำแหน่ง → อนุญาต (และเปิด “ตำแหน่ง/GPS” ในแถบการแจ้งเตือนด้านบนของเครื่อง)
+• iPhone (Safari): ตั้งค่า → ความเป็นส่วนตัวและความปลอดภัย → บริการหาตำแหน่ง → เปิด แล้วเลื่อนไปที่ Safari เว็บไซต์ → “ขณะใช้งานแอพ”
+• คอมพิวเตอร์: คลิกไอคอนแม่กุญแจข้างช่องที่อยู่ → ตำแหน่ง → อนุญาต
+เสร็จแล้วกด “ลองอีกครั้ง”`;
+async function locate(){
+  if(!navigator.geolocation||!window.isSecureContext){await dlg('เบราว์เซอร์นี้ใช้ตำแหน่งไม่ได้ (ต้องเปิดผ่านลิงก์ https ด้วย Chrome/Safari) – วางพิกัดลงในช่องที่อยู่แทนได้',{ok:'ตกลง',plain:1,noCancel:1});return}
+  let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch{}
+  if(st==='denied'){if(await dlg(LOC_HELP,{ok:'ลองอีกครั้ง',plain:1,cancel:'ปิด'}))return locate();return}
+  toast('กำลังหาตำแหน่ง… ถ้าเบราว์เซอร์ถาม ให้กด “อนุญาต”');
+  navigator.geolocation.getCurrentPosition(
+    p=>setPin([p.coords.latitude,p.coords.longitude]),
+    async e=>{
+      if(e.code===1){if(await dlg(LOC_HELP,{ok:'ลองอีกครั้ง',plain:1,cancel:'ปิด'}))locate()}
+      else if(e.code===2){if(await dlg('หาตำแหน่งไม่เจอ – เปิด GPS / บริการหาตำแหน่งของเครื่อง แล้วลองอีกครั้ง (ในอาคารสัญญาณอาจอ่อน ออกมาที่โล่งแจ้ง)',{ok:'ลองอีกครั้ง',plain:1,cancel:'ปิด'}))locate()}
+      else{if(await dlg('หาตำแหน่งนานเกินไป – ลองอีกครั้งในที่ที่สัญญาณ GPS ดีกว่า',{ok:'ลองอีกครั้ง',plain:1,cancel:'ปิด'}))locate()}
+    },
+    {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
 function setPin(ll){const m=M();m.pin=ll;m.c=ll;m.z=19;if(MAPCTL)MAPCTL.goto(ll);touch();toast('ปักหมุดแล้ว ✓')}
 
 async function initMap(){
@@ -689,7 +708,7 @@ app.addEventListener('click',async e=>{
     case 'sketch':openAnn(k,-1,true);break;
     case 'del':if(await dlg('ลบรูปนี้?')){cur.d[k].splice(i,1);touch();render(true)}break;
     case 'geo':geoSearch();break;
-    case 'locate':if(!navigator.geolocation)return toast('เครื่องนี้ไม่รองรับตำแหน่ง');navigator.geolocation.getCurrentPosition(p=>setPin([p.coords.latitude,p.coords.longitude]),()=>toast('ขอตำแหน่งไม่สำเร็จ – ตรวจสอบสิทธิ์ตำแหน่ง'),{enableHighAccuracy:true,timeout:15000});break;
+    case 'locate':locate();break;
     case 'sigclear':cur.d[k]='';touch();render(true);break;
   }
 });
