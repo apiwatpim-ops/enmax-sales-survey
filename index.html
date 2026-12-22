@@ -745,7 +745,9 @@ async function initMap(){
     const c=Math.cos(th),s=Math.sin(th),fr=xy.map(p=>[p[0]*c+p[1]*s,-p[0]*s+p[1]*c]);
     const u0=Math.min(...fr.map(p=>p[0])),u1=Math.max(...fr.map(p=>p[0])),v0=Math.min(...fr.map(p=>p[1])),v1=Math.max(...fr.map(p=>p[1]));
     const pin=(pt,poly)=>{let k=false;for(let a=0,b=poly.length-1;a<poly.length;b=a++){if((poly[a][1]>pt[1])!==(poly[b][1]>pt[1])&&pt[0]<(poly[b][0]-poly[a][0])*(pt[1]-poly[a][1])/(poly[b][1]-poly[a][1])+poly[a][0])k=!k}return k};
-    const hz=m.orient==='h',sb=.3,g=.02,w=hz?m.pl:m.pw,l=hz?m.pw:m.pl;m.lastFill=i;
+    const hz=m.orient==='h',sb=.3,g=.02;m.lastFill=i;
+    /* แนวตั้ง/นอนอ้างอิงตามหน้าจอ (เหนืออยู่บน): หาแกนของหลังคาที่ตั้งใกล้เคียงแนวเหนือ-ใต้มากกว่า แล้วเอาด้านยาวของแผงไปตามนั้น */
+    const vAxisIsVert=Math.abs(c)>=Math.abs(s),longOnV=hz?!vAxisIsVert:vAxisIsVert,w=longOnV?m.pw:m.pl,l=longOnV?m.pl:m.pw;
     m.panels=m.panels.filter(p=>!inPoly(p.c,r.pts));
     let n=0;
     for(let v=v0+sb;v+l<=v1-sb+1e-6&&n<3000;v+=l+g)for(let u=u0+sb;u+w<=u1-sb+1e-6&&n<3000;u+=w+g){
