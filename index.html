@@ -650,7 +650,7 @@ async function initMap(){
   <div class="maptb" id="mt-roof" hidden><b style="font-size:13px;color:var(--gd)">🏠 วาดหลังคา: แตะมุมหลังคาทีละจุด</b><button type="button" data-x="done">✔ ปิดหลังคา</button><button type="button" data-x="undo">↩ ลบจุดล่าสุด</button><button type="button" data-x="cancel">✕ ยกเลิก</button><span id="rinfo" style="font-size:13px;color:var(--mu);width:100%"></span></div>
   <div class="maptb" id="mt-edit" hidden><b style="font-size:13px;color:var(--gd)">✏️ แก้อาคาร: ลากจุดสีส้ม · แตะ + เพิ่มจุด</b><button type="button" data-x="delsel">🗑 ลบอาคารนี้</button><button type="button" data-x="donesel">✔ เสร็จ</button></div>
   <div class="maptb"><button type="button" data-x="undo">↩ ย้อน</button><button type="button" data-x="layer">🛰/🗺 สลับแผนที่</button><button type="button" data-x="clear">ล้างทั้งหมด</button></div>
-  <div class="maptb mset"><label>แผงกว้าง<input id="mpw" type="number" step="0.001" value="${m.pw}"> ม.</label><label>ยาว<input id="mpl" type="number" step="0.001" value="${m.pl}"> ม.</label><label>หมุน<input id="mrot" type="number" step="1" value="${m.rot}">°</label><label>ลาดหลังคา<input id="mslope" type="number" step="1" min="0" max="60" value="${m.slope}">°</label><span class="ori"><button type="button" data-x="ov" class="${m.orient==='h'?'':'on'}">▯ วางแนวตั้ง</button><button type="button" data-x="oh" class="${m.orient==='h'?'on':''}">▭ วางแนวนอน</button></span><button type="button" data-x="r90">↻ 90°</button><button type="button" data-x="edge">📐 ตามขอบหลังคา</button></div>`}
+  <div class="maptb mset"><label>แผงกว้าง<input id="mpw" type="number" step="0.001" value="${m.pw}"> ม.</label><label>ยาว<input id="mpl" type="number" step="0.001" value="${m.pl}"> ม.</label><label>ลาดหลังคา<input id="mslope" type="number" step="1" min="0" max="60" value="${m.slope}">°</label><span class="ori"><button type="button" data-x="ov" class="${m.orient==='h'?'':'on'}">▯ วางแนวตั้ง</button><button type="button" data-x="oh" class="${m.orient==='h'?'on':''}">▭ วางแนวนอน</button></span></div>`}
   const fmt=n=>n.toFixed(1);
   function stats(){
     const st=mapStats(m),n=m.panels.length,kw='';
@@ -814,7 +814,7 @@ async function initMap(){
   map.on('zoomend',()=>draw());
   map.on('moveend',()=>{const c=map.getCenter();m.c=[c.lat,c.lng];m.z=map.getZoom()});
   const num=(id,key)=>{$(id).onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){m[key]=v;if(key==='slope'){changed()}else touch()}}};
-  num('#mpw','pw');num('#mpl','pl');num('#mrot','rot');num('#mslope','slope');
+  num('#mpw','pw');num('#mpl','pl');num('#mslope','slope');
   $('#mapui').onclick=async e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.m)return setMode(b.dataset.m);
