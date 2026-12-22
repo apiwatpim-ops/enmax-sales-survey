@@ -78,9 +78,14 @@ nav.tabs button.done .i::after{content:"✓";font-size:10px;color:#fff;backgroun
 .maptb button.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
 .mset label{font-size:12px;color:var(--mu);display:flex;align-items:center;gap:3px}
 .mset input{width:64px;padding:5px 6px;border:1px solid var(--bd);border-radius:6px}
-.mtip{background:rgba(255,255,255,.85);border:0;box-shadow:none;font-weight:700;color:#92400e;text-align:center}
-.mtip.dl{color:#1e3a8a;font-size:11px;padding:0 4px;border:1px solid #93c5fd;background:rgba(255,255,255,.92)}
-.mtip.dt{color:#b91c1c;font-size:11px;padding:0 4px;border:1px solid #fca5a5;background:rgba(255,255,255,.92)}
+.mtip{background:none;border:0;box-shadow:none;padding:0;color:#fff;font:700 15px/1.25 sans-serif;text-align:center;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 3px #000}
+.mtip:before{display:none!important}
+.mtip.dl{font-size:12px;font-weight:600}
+.mtip.dt{font-size:12px;color:#fecaca}
+.hd{width:22px;height:22px;margin:3px;box-sizing:border-box;border-radius:50%;background:rgba(246,173,85,.45);border:2px solid #dd6b20;cursor:grab;touch-action:none}
+.hi{width:20px;height:20px;margin:2px;border-radius:50%;background:#fff;border:2px solid #dd6b20;color:#dd6b20;font:700 15px/16px sans-serif;text-align:center;cursor:pointer}
+.sm-msg{position:absolute;left:8px;right:48px;top:8px;z-index:1000;margin:0;padding:4px 8px;background:#fffaf0;border-radius:4px;font-size:13px;pointer-events:none}
+.sm-msg[hidden]{display:none}
 .maptb[hidden]{display:none}
 /* ---------- report ---------- */
 #report,.rpx{background:#fff;max-width:210mm;margin:0 auto;padding:10mm;color:#000;font-size:12.5px}
@@ -579,7 +584,7 @@ function mapSVG(m){
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),W=x1-x0||1,H=y1-y0||1,S=Math.max(W,H),pad=S*.08;
   const pt=a=>`${(a[0]-x0+pad).toFixed(2)},${(y1-a[1]+pad).toFixed(2)}`;
   const lab=roofs.map((r,i)=>{const cx=r.reduce((s,a)=>s+a[0],0)/r.length,cy=r.reduce((s,a)=>s+a[1],0)/r.length;return `<text x="${(cx-x0+pad).toFixed(2)}" y="${(y1-cy+pad).toFixed(2)}" font-size="${S/22}" text-anchor="middle" font-weight="700" fill="#7c2d12" stroke="#fff" stroke-width="${S/300}" paint-order="stroke">${(areaPlan(m.roofs[i].pts)/slopeF(m)).toFixed(1)} ตร.ม.</text>`}).join('');
-  const el=roofs.map((r,i)=>!m.roofs[i].dim?'':r.map((a,j)=>{const b=r[(j+1)%r.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const el=roofs.map((r,i)=>r.map((a,j)=>{const b=r[(j+1)%r.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
     return `<text x="${((a[0]+b[0])/2-x0+pad).toFixed(2)}" y="${(y1-(a[1]+b[1])/2+pad).toFixed(2)}" font-size="${S/42}" text-anchor="middle" fill="#1e3a8a" stroke="#fff" stroke-width="${S/400}" paint-order="stroke">${len.toFixed(1)} ม.</text>`}).join('')).join('');
   return `<svg viewBox="0 0 ${(W+2*pad).toFixed(2)} ${(H+2*pad).toFixed(2)}" style="width:100%;max-height:105mm;border:1px solid #bbb;background:#f7f7f2">
   ${roofs.map(r=>`<polygon points="${r.map(pt).join(' ')}" fill="#fde68a" fill-opacity=".7" stroke="#d97706" stroke-width="${S/250}"/>`).join('')}
@@ -629,13 +634,14 @@ async function initMap(){
   $('#mapui').innerHTML=TB(M());$('#mapui').onclick=()=>toast('แผนที่ยังโหลดไม่เสร็จ – ต้องเชื่อมต่ออินเทอร์เน็ต');
   try{await loadLeaflet()}catch{box.innerHTML='<div class="note" style="margin:10px">โหลดแผนที่ไม่ได้ – ต้องเชื่อมต่ออินเทอร์เน็ต (ข้อมูลอื่นของฟอร์มยังกรอกได้ปกติ)</div>';return}
   if(!document.body.contains(box))return;
-  const m=M();let mode='pan',tmp=[];
+  const m=M();let mode='pan',tmp=[],sel=null,dragging=false;
   const map=MAP=L.map(box,{maxZoom:21}).setView(m.c||[13.75,100.52],m.z||(m.c?19:10));
   const mk=u=>L.tileLayer(u,{maxZoom:21,maxNativeZoom:19,attribution:u.includes('arcgis')?'Imagery © Esri':'© OpenStreetMap'});
   const layers=[mk('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),mk('https://tile.openstreetmap.org/{z}/{x}/{y}.png')];let li=0;layers[0].addTo(map);
-  const grp=L.layerGroup().addTo(map);
+  const grp=L.layerGroup().addTo(map),hg=L.layerGroup().addTo(map);
   function TB(m){return `<div class="maptb" id="mt-mode"><button type="button" data-m="pan" class="on">👆 แตะหลังคา (อัตโนมัติ)</button><button type="button" data-m="roof">🏠 วาดเอง</button><button type="button" data-m="panel">▦ วางแผง</button><button type="button" data-m="del">🗑 ลบ</button></div>
   <div class="maptb" id="mt-roof" hidden><b style="font-size:13px;color:var(--gd)">🏠 วาดหลังคา: แตะมุมหลังคาทีละจุด</b><button type="button" data-x="done">✔ ปิดหลังคา</button><button type="button" data-x="undo">↩ ลบจุดล่าสุด</button><button type="button" data-x="cancel">✕ ยกเลิก</button><span id="rinfo" style="font-size:13px;color:var(--mu);width:100%"></span></div>
+  <div class="maptb" id="mt-edit" hidden><b style="font-size:13px;color:var(--gd)">✏️ แก้อาคาร: ลากจุดสีส้ม · แตะ + เพิ่มจุด</b><button type="button" data-x="delsel">🗑 ลบอาคารนี้</button><button type="button" data-x="donesel">✔ เสร็จ</button></div>
   <div class="maptb"><button type="button" data-x="undo">↩ ย้อน</button><button type="button" data-x="layer">🛰/🗺 สลับแผนที่</button><button type="button" data-x="clear">ล้างทั้งหมด</button><button type="button" data-x="gkey">🔑 คีย์ Google</button></div>
   <div class="maptb mset"><label>แผงกว้าง<input id="mpw" type="number" step="0.001" value="${m.pw}"> ม.</label><label>ยาว<input id="mpl" type="number" step="0.001" value="${m.pl}"> ม.</label><label>หมุน<input id="mrot" type="number" step="1" value="${m.rot}">°</label><label>ลาดหลังคา<input id="mslope" type="number" step="1" min="0" max="60" value="${m.slope}">°</label><button type="button" data-x="r90">↻ 90°</button><button type="button" data-x="edge">📐 ตามขอบหลังคา</button></div>`}
   const fmt=n=>n.toFixed(1);
@@ -743,17 +749,19 @@ async function initMap(){
     changed();map.closePopup();
     toast(n?('วางแผง '+n+' แผง บนหลังคาผืนที่ '+(i+1)):'หลังคาเล็กเกินกว่าจะวางแผงได้');
   }
-  function showInfo(i){
-    const r=m.roofs[i];if(!r)return;
-    const plan=areaPlan(r.pts),act=plan/slopeF(m),[a,b]=obb(r.pts),n=r.pts.length;
-    const edges=n>10?'':r.pts.map((p,j)=>fmt(dist(p,r.pts[(j+1)%n]))).join(' · ');
-    const el=document.createElement('div');el.style.cssText='font-size:13px;line-height:1.55;min-width:200px';
-    el.innerHTML=`<b>🏠 หลังคาผืนที่ ${i+1}</b><br>พื้นที่ <b>${fmt(act)} ตร.ม.</b>${m.slope?` (แนวราบ ${fmt(plan)})`:''}<br>รอบรูป <b>${fmt(perim(r.pts))} ม.</b><br>ขนาดโดยประมาณ <b>${fmt(a)} × ${fmt(b)} ม.</b><br>${edges?`แต่ละด้าน: ${edges} ม.<br>`:''}`;
-    const bt=document.createElement('button');bt.type='button';bt.textContent='ซ่อนป้ายระยะ';
-    bt.style.cssText='margin-top:6px;padding:5px 10px;border:1px solid #bbb;border-radius:8px;background:#fff';
-    bt.onclick=()=>{r.dim=false;map.closePopup();draw();touch()};
-    el.appendChild(bt);
-    L.popup({autoPan:true,maxWidth:260}).setLatLng([r.pts.reduce((s,p)=>s+p[0],0)/n,r.pts.reduce((s,p)=>s+p[1],0)/n]).setContent(el).openOn(map);
+  function setMsg(t){let e=box.querySelector('.sm-msg');if(!e){e=document.createElement('div');e.className='sm-msg';box.appendChild(e)}e.textContent=t;e.hidden=!t}
+  function roofMetrics(pts){const[a,b]=obb(pts);return{act:areaPlan(pts)/slopeF(m),a,b}}
+  function showInfo(i){const r=m.roofs[i];if(!r)return;sel=i;const k=roofMetrics(r.pts);
+    setMsg(`พบอาคาร ${fmt(k.act)} ตร.ม. (${fmt(k.a)} × ${fmt(k.b)} ม.) ตรวจขอบกับภาพดาวเทียม แก้จุดได้โดยลากจุดสีส้ม`);draw()}
+  function handles(){
+    const r=m.roofs[sel],n=r.pts.length;
+    r.pts.forEach((p,j)=>{const mk=L.marker(p,{draggable:true,icon:L.divIcon({className:'',html:'<div class="hd"></div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(hg);
+      mk.on('dragstart',()=>{dragging=true});
+      mk.on('drag',e=>{const q=e.target.getLatLng();r.pts[j]=[q.lat,q.lng];draw()});
+      mk.on('dragend',()=>{dragging=false;const k=roofMetrics(r.pts);setMsg(`อาคาร ${fmt(k.act)} ตร.ม. (${fmt(k.a)} × ${fmt(k.b)} ม.)`);changed()})});
+    r.pts.forEach((p,j)=>{const q=r.pts[(j+1)%n],mid=[(p[0]+q[0])/2,(p[1]+q[1])/2];
+      L.marker(mid,{icon:L.divIcon({className:'',html:'<div class="hi">+</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(hg)
+        .on('click',()=>{r.pts.splice(j+1,0,mid);changed()})});
   }
   function edgeLabels(pts,closed,cls){
     const n=pts.length;
@@ -763,12 +771,14 @@ async function initMap(){
   }
   function draw(){
     grp.clearLayers();const del=mode==='del';
-    m.roofs.forEach((r,i)=>{const pg=L.polygon(r.pts,{color:'#f59e0b',weight:2,fillOpacity:.25,interactive:del||mode==='pan'}).addTo(grp);
-      const ar=fmt(areaPlan(r.pts)/slopeF(m));
-      pg.bindTooltip(r.dim?`${ar} ตร.ม.<br>รอบรูป ${fmt(perim(r.pts))} ม.`:`${ar} ตร.ม.`,{permanent:true,direction:'center',className:'mtip'});
-      if(del)pg.on('click',()=>{m.roofs.splice(i,1);changed()});
-      else if(mode==='pan')pg.on('click',ev=>{L.DomEvent.stopPropagation(ev);r.dim=true;draw();touch();showInfo(i)}); /* แตะหลังคา = บอกขนาดทันที */
-      if(r.dim)edgeLabels(r.pts,true,'dl');});
+    if(sel!=null&&!m.roofs[sel])sel=null;
+    m.roofs.forEach((r,i)=>{const on=i===sel&&mode==='pan';
+      const pg=L.polygon(r.pts,{color:on?'#dd6b20':'#2b6cb0',weight:3,fillColor:'#2b6cb0',fillOpacity:.15,interactive:del||mode==='pan'}).addTo(grp);
+      const k=roofMetrics(r.pts);
+      pg.bindTooltip(`อาคาร ${i+1}<br>${fmt(k.act)} ตร.ม.<br>≈ ${fmt(k.a)} × ${fmt(k.b)} ม.`,{permanent:true,direction:'center',className:'mtip'});
+      if(del)pg.on('click',()=>{m.roofs.splice(i,1);sel=null;changed()});
+      else if(mode==='pan')pg.on('click',ev=>{L.DomEvent.stopPropagation(ev);showInfo(i)});
+      edgeLabels(r.pts,true,'dl')});
     m.panels.forEach((p,i)=>{const pg=L.polygon(panelPts(p.c,p.w,p.l,p.r),{color:'#fff',weight:1,fillColor:'#2563eb',fillOpacity:.7,interactive:del}).addTo(grp);
       if(del)pg.on('click',()=>{m.panels.splice(i,1);changed()})});
     if(tmp.length){L.polyline(tmp,{color:'#ef4444',dashArray:'5'}).addTo(grp);tmp.forEach(p=>L.circleMarker(p,{radius:5,color:'#ef4444',fillOpacity:1,interactive:false}).addTo(grp));edgeLabels(tmp,false,'dt')}
@@ -776,6 +786,8 @@ async function initMap(){
     if(ri){let tl=0,last=0;for(let j=1;j<tmp.length;j++){last=dist(tmp[j-1],tmp[j]);tl+=last}
       ri.textContent=tmp.length?`จุดที่ ${tmp.length} · ยาวรวม ${fmt(tl)} ม.${tmp.length>1?` · ช่วงล่าสุด ${fmt(last)} ม.`:''}${tmp.length>=3?' · กด ✔ ปิดหลังคาเมื่อครบทุกมุม':''}`:'ยังไม่มีจุด – แตะมุมหลังคาจุดแรก'}
     if(m.pin)L.circleMarker(m.pin,{radius:8,color:'#fff',weight:3,fillColor:'#dc2626',fillOpacity:1,interactive:false}).addTo(grp);
+    if(!dragging){hg.clearLayers();if(sel!=null&&mode==='pan')handles()}
+    const eb=$('#mt-edit');if(eb)eb.hidden=!(sel!=null&&mode==='pan');
     stats();
   }
   function changed(){
@@ -784,7 +796,7 @@ async function initMap(){
     if(m.panels.length)cur.d.pvQty=String(m.panels.length);
     draw();touch();
   }
-  function setMode(x){mode=x;if(x!=='roof')tmp=[];const rr=$('#mt-roof');if(rr)rr.hidden=x!=='roof';document.querySelectorAll('#mt-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===x));box.style.cursor=x==='pan'?'':'crosshair';draw()}
+  function setMode(x){mode=x;if(x!=='roof')tmp=[];if(x!=='pan'){sel=null;setMsg('')}const rr=$('#mt-roof');if(rr)rr.hidden=x!=='roof';document.querySelectorAll('#mt-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===x));box.style.cursor=x==='pan'?'':'crosshair';draw()}
   map.on('click',e=>{const ll=[e.latlng.lat,e.latlng.lng];
     if(mode==='roof'){tmp.push(ll);draw()}
     else if(mode==='pan')autoRoof(ll);
@@ -798,6 +810,8 @@ async function initMap(){
     switch(b.dataset.x){
       case 'done':if(tmp.length<3)return toast('ต้องมีอย่างน้อย 3 จุด');m.roofs.push({pts:tmp,dim:true});tmp=[];changed();setMode('pan');showInfo(m.roofs.length-1);break;
       case 'cancel':tmp=[];draw();break;
+      case 'delsel':if(sel!=null){m.roofs.splice(sel,1);sel=null;setMsg('');changed()}break;
+      case 'donesel':sel=null;setMsg('');draw();break;
       case 'gkey':{const v=await dlg('ใส่ Google API Key (เปิดใช้ Geocoding API) เพื่อให้แตะหลังคาแล้วได้ขอบอาคารที่แม่นยำ · เก็บในเครื่องนี้เท่านั้น · เว้นว่างเพื่อลบคีย์',{input:true,ok:'บันทึก'});if(v!==null){LS.set('gkey',v.trim());toast(v.trim()?'บันทึกคีย์แล้ว ✓':'ลบคีย์แล้ว')}break}
       case 'undo':if(tmp.length){tmp.pop();draw()}else{(mode==='panel'?m.panels:m.roofs).pop();changed()}break;
       case 'layer':map.removeLayer(layers[li]);li=1-li;layers[li].addTo(map);break;
