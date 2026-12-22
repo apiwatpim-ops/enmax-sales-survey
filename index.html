@@ -83,6 +83,8 @@ nav.tabs button.done .i::after{content:"✓";font-size:10px;color:#fff;backgroun
 .leaflet-tooltip.mtip{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;white-space:nowrap}
 .mtip.dl{font-size:12px;font-weight:600}
 .mtip.dt{font-size:12px;color:#fecaca}
+.ori{display:inline-flex;gap:4px}
+.ori button.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
 .cmp{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:0;width:34px;background:rgba(255,255,255,.95);border-radius:24px;box-shadow:0 1px 5px rgba(0,0,0,.4);padding:2px}
 .cmp button{border:0;background:none;cursor:pointer;font-size:18px;width:34px;height:30px;color:#333;padding:0}
 .cmp .cn{height:38px}.cmp .cn svg{transition:transform .2s}
@@ -648,7 +650,7 @@ async function initMap(){
   <div class="maptb" id="mt-roof" hidden><b style="font-size:13px;color:var(--gd)">🏠 วาดหลังคา: แตะมุมหลังคาทีละจุด</b><button type="button" data-x="done">✔ ปิดหลังคา</button><button type="button" data-x="undo">↩ ลบจุดล่าสุด</button><button type="button" data-x="cancel">✕ ยกเลิก</button><span id="rinfo" style="font-size:13px;color:var(--mu);width:100%"></span></div>
   <div class="maptb" id="mt-edit" hidden><b style="font-size:13px;color:var(--gd)">✏️ แก้อาคาร: ลากจุดสีส้ม · แตะ + เพิ่มจุด</b><button type="button" data-x="delsel">🗑 ลบอาคารนี้</button><button type="button" data-x="donesel">✔ เสร็จ</button></div>
   <div class="maptb"><button type="button" data-x="undo">↩ ย้อน</button><button type="button" data-x="layer">🛰/🗺 สลับแผนที่</button><button type="button" data-x="clear">ล้างทั้งหมด</button></div>
-  <div class="maptb mset"><label>แผงกว้าง<input id="mpw" type="number" step="0.001" value="${m.pw}"> ม.</label><label>ยาว<input id="mpl" type="number" step="0.001" value="${m.pl}"> ม.</label><label>หมุน<input id="mrot" type="number" step="1" value="${m.rot}">°</label><label>ลาดหลังคา<input id="mslope" type="number" step="1" min="0" max="60" value="${m.slope}">°</label><button type="button" data-x="r90">↻ 90°</button><button type="button" data-x="edge">📐 ตามขอบหลังคา</button></div>`}
+  <div class="maptb mset"><label>แผงกว้าง<input id="mpw" type="number" step="0.001" value="${m.pw}"> ม.</label><label>ยาว<input id="mpl" type="number" step="0.001" value="${m.pl}"> ม.</label><label>หมุน<input id="mrot" type="number" step="1" value="${m.rot}">°</label><label>ลาดหลังคา<input id="mslope" type="number" step="1" min="0" max="60" value="${m.slope}">°</label><span class="ori"><button type="button" data-x="ov" class="${m.orient==='h'?'':'on'}">▯ วางแนวตั้ง</button><button type="button" data-x="oh" class="${m.orient==='h'?'on':''}">▭ วางแนวนอน</button></span><button type="button" data-x="r90">↻ 90°</button><button type="button" data-x="edge">📐 ตามขอบหลังคา</button></div>`}
   const fmt=n=>n.toFixed(1);
   function stats(){
     const st=mapStats(m),n=m.panels.length,kw='';
@@ -743,7 +745,7 @@ async function initMap(){
     const c=Math.cos(th),s=Math.sin(th),fr=xy.map(p=>[p[0]*c+p[1]*s,-p[0]*s+p[1]*c]);
     const u0=Math.min(...fr.map(p=>p[0])),u1=Math.max(...fr.map(p=>p[0])),v0=Math.min(...fr.map(p=>p[1])),v1=Math.max(...fr.map(p=>p[1]));
     const pin=(pt,poly)=>{let k=false;for(let a=0,b=poly.length-1;a<poly.length;b=a++){if((poly[a][1]>pt[1])!==(poly[b][1]>pt[1])&&pt[0]<(poly[b][0]-poly[a][0])*(pt[1]-poly[a][1])/(poly[b][1]-poly[a][1])+poly[a][0])k=!k}return k};
-    const sb=.3,g=.02,w=m.pw,l=m.pl;
+    const hz=m.orient==='h',sb=.3,g=.02,w=hz?m.pl:m.pw,l=hz?m.pw:m.pl;m.lastFill=i;
     m.panels=m.panels.filter(p=>!inPoly(p.c,r.pts));
     let n=0;
     for(let v=v0+sb;v+l<=v1-sb+1e-6&&n<3000;v+=l+g)for(let u=u0+sb;u+w<=u1-sb+1e-6&&n<3000;u+=w+g){
@@ -817,6 +819,8 @@ async function initMap(){
     switch(b.dataset.x){
       case 'done':if(tmp.length<3)return toast('ต้องมีอย่างน้อย 3 จุด');m.roofs.push({pts:tmp,dim:true});tmp=[];changed();setMode('pan');showInfo(m.roofs.length-1);break;
       case 'cancel':tmp=[];draw();break;
+      case 'ov':case 'oh':{m.orient=b.dataset.x==='oh'?'h':'v';document.querySelectorAll('.ori button').forEach(x=>x.classList.toggle('on',x.dataset.x===b.dataset.x));touch();
+        if(m.lastFill!=null&&m.roofs[m.lastFill]&&m.panels.length)fillPanels(m.lastFill);else toast(m.orient==='h'?'วางแผงแนวนอน':'วางแผงแนวตั้ง');break}
       case 'delsel':if(sel!=null){m.roofs.splice(sel,1);sel=null;setMsg('');changed()}break;
       case 'donesel':sel=null;setMsg('');draw();break;
       case 'gkey':{const v=await dlg('ใส่ Google API Key (เปิดใช้ Geocoding API) เพื่อให้แตะหลังคาแล้วได้ขอบอาคารที่แม่นยำ · เก็บในเครื่องนี้เท่านั้น · เว้นว่างเพื่อลบคีย์',{input:true,ok:'บันทึก'});if(v!==null){LS.set('gkey',v.trim());toast(v.trim()?'บันทึกคีย์แล้ว ✓':'ลบคีย์แล้ว')}break}
